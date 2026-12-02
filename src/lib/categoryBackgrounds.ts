@@ -1,5 +1,5 @@
 export const DEFAULT_CATEGORY_BACKGROUNDS: Record<string, string> = {
-  "Metal Posters": "/Home-page/custom-wall-bg.jpg",
+  "Metal Posters": "/backgrounds/metal-poster-wall-bg.jpg",
   "Desk Pad":
     "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=1000&q=85",
   "Signed Jersey Frame":
