@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import {
   ensureHomeEventsTable,
+  ensureMediaColumns,
   ensureSeededDatabase,
   getAdminDataFromDb,
   getDbConfig,
@@ -109,16 +110,18 @@ export async function POST(request: NextRequest) {
     await ensureSeededDatabase();
 
     if (entity === "product") {
+      await ensureMediaColumns();
       if (action === "create") {
         const [res] = await runInAppDatabase([
-          `INSERT INTO products (name, sku, category, price, stock, status, image) VALUES (
+          `INSERT INTO products (name, sku, category, price, stock, status, image, background_image) VALUES (
             ${sqlEscape(body.name)},
             ${sqlEscape(body.sku)},
             ${sqlEscape(body.category)},
             ${sqlEscape(Number(body.price ?? 0))},
             ${sqlEscape(Number(body.stock ?? 0))},
             ${sqlEscape(body.status ?? "Active")},
-            ${sqlEscape(body.image ?? "")}
+            ${sqlEscape(body.image ?? "")},
+            ${sqlEscape(body.backgroundImage ?? "")}
           )`,
         ]);
         return Response.json({ ok: true, insertId: res?.insertId ?? 0 });
@@ -132,7 +135,8 @@ export async function POST(request: NextRequest) {
             price = ${sqlEscape(Number(body.price ?? 0))},
             stock = ${sqlEscape(Number(body.stock ?? 0))},
             status = ${sqlEscape(body.status)},
-            image = ${sqlEscape(body.image)}
+            image = ${sqlEscape(body.image)},
+            background_image = ${sqlEscape(body.backgroundImage ?? "")}
           WHERE id = ${sqlEscape(Number(body.id))}`,
         ]);
         return Response.json({ ok: true });
@@ -160,13 +164,15 @@ export async function POST(request: NextRequest) {
     }
 
     if (entity === "category") {
+      await ensureMediaColumns();
       if (action === "create") {
         const [res] = await runInAppDatabase([
-          `INSERT INTO categories (name, slug, description, image, status) VALUES (
+          `INSERT INTO categories (name, slug, description, image, default_background, status) VALUES (
             ${sqlEscape(body.name)},
             ${sqlEscape(body.slug)},
             ${sqlEscape(body.description ?? "")},
             ${sqlEscape(body.image ?? "")},
+            ${sqlEscape(body.defaultBackground ?? "")},
             ${sqlEscape(body.status ?? "Active")}
           )`,
         ]);
@@ -179,6 +185,7 @@ export async function POST(request: NextRequest) {
             slug = ${sqlEscape(body.slug)},
             description = ${sqlEscape(body.description ?? "")},
             image = ${sqlEscape(body.image ?? "")},
+            default_background = ${sqlEscape(body.defaultBackground ?? "")},
             status = ${sqlEscape(body.status ?? "Active")}
           WHERE id = ${sqlEscape(Number(body.id))}`,
         ]);

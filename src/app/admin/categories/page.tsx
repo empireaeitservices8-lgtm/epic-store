@@ -7,6 +7,7 @@ import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminHeader from "@/components/admin/AdminHeader";
 import LoadingImage from "@/components/LoadingImage";
 import CloudinaryImageUpload from "@/components/admin/CloudinaryImageUpload";
+import { DEFAULT_CATEGORY_BACKGROUNDS } from "@/lib/categoryBackgrounds";
 import {
   Plus,
   Search,
@@ -39,6 +40,7 @@ type Category = {
   slug: string;
   description: string;
   image: string;
+  defaultBackground: string;
   status: "Active" | "Inactive";
 };
 
@@ -50,6 +52,7 @@ const initialCategories: Category[] = [
     description:
       "HD glossy and matte aluminium metal wall posters in A4, A3, and A2 sizes.",
     image: "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=300",
+    defaultBackground: DEFAULT_CATEGORY_BACKGROUNDS["Metal Posters"],
     status: "Active",
   },
   {
@@ -59,6 +62,7 @@ const initialCategories: Category[] = [
     description:
       "Premium XXL anti-fray gaming and workspace micro-weave desk pads.",
     image: "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=300",
+    defaultBackground: DEFAULT_CATEGORY_BACKGROUNDS["Desk Pad"],
     status: "Active",
   },
   {
@@ -68,6 +72,7 @@ const initialCategories: Category[] = [
     description:
       "Museum-grade shadow-box display frames for autographed sports jerseys.",
     image: "/products/signed-jersey-frame.jpg",
+    defaultBackground: DEFAULT_CATEGORY_BACKGROUNDS["Signed Jersey Frame"],
     status: "Active",
   },
 ];
@@ -77,6 +82,7 @@ const emptyForm = {
   slug: "",
   description: "",
   image: "",
+  defaultBackground: "",
   status: "Active" as "Active" | "Inactive",
 };
 
@@ -158,6 +164,10 @@ export default function AdminCategoriesPage() {
       slug: category.slug,
       description: category.description,
       image: category.image,
+      defaultBackground:
+        category.defaultBackground ||
+        DEFAULT_CATEGORY_BACKGROUNDS[category.name] ||
+        "",
       status: category.status,
     });
     setFormError("");
@@ -533,6 +543,14 @@ export default function AdminCategoriesPage() {
                 onChange={(url) => setForm({ ...form, image: url })}
                 folder="epic-store/categories"
                 placeholder="Upload an image or paste a URL"
+              />
+              <CloudinaryImageUpload
+                label="Default Product Background"
+                value={form.defaultBackground}
+                onChange={(url) => setForm({ ...form, defaultBackground: url })}
+                folder="epic-store/category-backgrounds"
+                placeholder="Upload default background scene for products in this category"
+                previewClassName="relative h-24 w-36 overflow-hidden rounded-xl border border-gray-200 bg-gray-100"
               />
               <div>
                 <label className="mb-2 block text-sm font-semibold text-[#17171B]">

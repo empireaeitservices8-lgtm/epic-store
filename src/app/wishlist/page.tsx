@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import LoadingImage from "@/components/LoadingImage";
+import ProductMockup from "@/components/ProductMockup";
 import { addToStoreCart } from "@/lib/store";
 
 /* Fonts: Montserrat for headings, Inter for body/UI */
@@ -156,7 +156,7 @@ export default function WishlistPage() {
             <h1
               data-reveal
               style={{ transitionDelay: "160ms" }}
-              className={`${revealCls} ${head} mt-4 text-4xl font-extrabold uppercase leading-[1.02] tracking-tight text-white sm:text-5xl md:text-6xl`}
+              className={`${revealCls} ${head} mt-4 text-3xl font-semibold uppercase leading-[1.06] tracking-tight text-white sm:text-4xl lg:text-5xl`}
             >
               My <span className="text-[#78D94F]">Wishlist</span>
             </h1>
@@ -164,7 +164,7 @@ export default function WishlistPage() {
             <p
               data-reveal
               style={{ transitionDelay: "240ms" }}
-              className={`${revealCls} mx-auto mt-5 max-w-xl leading-7 text-gray-400`}
+              className={`${revealCls} mx-auto mt-4 max-w-xl text-sm leading-6 text-gray-300 sm:text-base sm:leading-7`}
             >
               Keep the designs you love in one place and come back to them
               whenever you are ready.
@@ -177,7 +177,7 @@ export default function WishlistPage() {
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2
-                className={`${head} m-0 text-2xl font-extrabold text-[#17171B] sm:text-3xl`}
+                className={`${head} m-0 text-2xl font-semibold tracking-tight text-[#17171B] sm:text-3xl`}
               >
                 Saved Products
               </h2>
@@ -191,7 +191,7 @@ export default function WishlistPage() {
                 <button
                   type="button"
                   onClick={() => setProducts([])}
-                  className={`inline-flex cursor-pointer items-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-2.5 text-xs font-bold uppercase tracking-[0.1em] text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 ${focus}`}
+                  className={`inline-flex cursor-pointer items-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 ${focus}`}
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   Clear All
@@ -200,7 +200,7 @@ export default function WishlistPage() {
 
               <Link
                 href="/shop"
-                className={`group inline-flex items-center gap-2 rounded-full border border-[#17171B] px-6 py-2.5 text-xs font-bold uppercase tracking-[0.1em] text-[#17171B] no-underline transition hover:bg-[#17171B] hover:text-white ${focus}`}
+                className={`group inline-flex items-center gap-2 rounded-full border border-[#17171B] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-[#17171B] no-underline transition hover:bg-[#17171B] hover:text-white ${focus}`}
               >
                 Continue Shopping
                 <ArrowRight
@@ -229,7 +229,7 @@ export default function WishlistPage() {
           )}
 
           {products.length > 0 ? (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
               {products.map((product, index) => {
                 const discount = Math.round(
                   ((product.oldPrice - product.price) / product.oldPrice) * 100
@@ -241,21 +241,21 @@ export default function WishlistPage() {
                     style={{
                       transitionDelay: `${Math.min(index, 3) * 70}ms`,
                     }}
-                    className={`${revealCls} group overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-[0_6px_20px_rgba(0,0,0,0.03)] transition duration-300 hover:-translate-y-1 hover:border-[#78D94F] hover:shadow-[0_10px_30px_rgba(120,217,79,0.15)]`}
+                    className={`${revealCls} group flex flex-col justify-between overflow-hidden rounded-2xl border border-gray-200/75 bg-white shadow-[0_2px_14px_rgba(23,23,27,0.04)] transition-all duration-500 hover:-translate-y-1 hover:border-[#17171B]/20 hover:shadow-[0_18px_40px_-12px_rgba(23,23,27,0.12)] sm:rounded-3xl`}
                   >
-                    <div className="relative h-72 overflow-hidden bg-gray-100">
+                    <div className="relative aspect-[4/4.2] overflow-hidden bg-[#F3F4F1]">
                       <Link
                         href={`/products/${product.id}`}
                         className="block h-full w-full"
                       >
-                        <LoadingImage
+                        <ProductMockup
                           src={product.image}
                           alt={product.name}
-                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                          category={product.category}
                         />
                       </Link>
 
-                      <span className="absolute left-4 top-4 rounded-full bg-[#17171B] px-3 py-1 text-[11px] font-bold text-[#78D94F]">
+                      <span className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-full bg-[#17171B]/80 px-2.5 py-0.5 text-[10px] font-medium tracking-wide text-white backdrop-blur-sm sm:bottom-3.5 sm:left-3.5">
                         {discount}% OFF
                       </span>
 
@@ -263,55 +263,58 @@ export default function WishlistPage() {
                         type="button"
                         onClick={() => removeProduct(product.id)}
                         aria-label={`Remove ${product.name} from wishlist`}
-                        className={`absolute right-4 top-4 grid h-10 w-10 cursor-pointer place-items-center rounded-full border-0 bg-white text-red-500 shadow transition hover:bg-red-500 hover:text-white ${focus}`}
+                        className={`absolute right-2.5 top-2.5 grid h-8 w-8 cursor-pointer place-items-center rounded-full border-0 bg-white/90 text-red-500 shadow-sm backdrop-blur-md transition duration-300 hover:scale-110 hover:bg-red-500 hover:text-white sm:right-3.5 sm:top-3.5 sm:h-9 sm:w-9 ${focus}`}
                       >
                         <Heart className="h-4 w-4 fill-current" aria-hidden="true" />
                       </button>
                     </div>
 
-                    <div className="p-6">
-                      <p className="m-0 text-xs font-bold uppercase tracking-[0.14em] text-green-700">
-                        {product.category}
-                      </p>
+                    <div className="flex flex-1 flex-col justify-between p-3.5 sm:p-5">
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="m-0 truncate text-[10px] font-medium uppercase tracking-[0.12em] text-gray-400">
+                            {product.category}
+                          </p>
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-50/80 px-2 py-0.5 text-[11px] font-medium tabular-nums text-amber-700">
+                            <Star
+                              className="h-3 w-3 fill-amber-400 text-amber-400"
+                              aria-hidden="true"
+                            />
+                            {product.rating}
+                          </span>
+                        </div>
 
-                      <Link
-                        href={`/products/${product.id}`}
-                        className="no-underline"
-                      >
-                        <h3
-                          className={`${head} m-0 mt-2 text-lg font-extrabold text-[#17171B] transition hover:text-green-700`}
+                        <Link
+                          href={`/products/${product.id}`}
+                          className="no-underline"
                         >
-                          {product.name}
-                        </h3>
-                      </Link>
+                          <h3
+                            className={`${head} m-0 mt-1.5 line-clamp-2 text-[13px] font-semibold leading-snug text-[#17171B] transition-colors duration-300 group-hover:text-emerald-700 sm:text-[15px]`}
+                          >
+                            {product.name}
+                          </h3>
+                        </Link>
+                      </div>
 
-                      <div className="mt-3 flex items-center justify-between">
-                        <div className="flex items-center gap-2 text-sm">
-                          <span className={`${head} text-lg font-extrabold text-[#17171B]`}>
+                      <div className="mt-3.5 border-t border-gray-100 pt-3">
+                        <div className="flex items-baseline gap-1.5 tabular-nums">
+                          <span className="text-sm font-semibold text-[#17171B] sm:text-lg">
                             ₹{product.price}
                           </span>
-                          <span className="text-xs text-gray-400 line-through">
+                          <span className="text-[11px] font-normal text-gray-400 line-through sm:text-xs">
                             ₹{product.oldPrice}
                           </span>
                         </div>
 
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-gray-500">
-                          <Star
-                            className="h-3.5 w-3.5 fill-amber-400 text-amber-400"
-                            aria-hidden="true"
-                          />
-                          {product.rating}
-                        </span>
+                        <button
+                          type="button"
+                          onClick={() => addToCart(product)}
+                          className={`mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border-0 bg-[#17171B] px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-white transition-all duration-300 hover:bg-[#78D94F] hover:text-[#17171B] ${focus}`}
+                        >
+                          <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
+                          Add to Cart
+                        </button>
                       </div>
-
-                      <button
-                        type="button"
-                        onClick={() => addToCart(product)}
-                        className={`mt-5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-[#17171B] px-4 py-3 text-xs font-bold uppercase tracking-[0.1em] text-white transition hover:bg-[#78D94F] hover:text-[#17171B] ${focus}`}
-                      >
-                        <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-                        Add to Cart
-                      </button>
                     </div>
                   </article>
                 );
@@ -323,7 +326,7 @@ export default function WishlistPage() {
                 <Heart className="h-8 w-8" strokeWidth={1.6} aria-hidden="true" />
               </div>
               <h2
-                className={`${head} m-0 mt-6 text-2xl font-extrabold text-[#17171B]`}
+                className={`${head} m-0 mt-6 text-2xl font-semibold tracking-tight text-[#17171B]`}
               >
                 Your wishlist is empty
               </h2>
@@ -333,7 +336,7 @@ export default function WishlistPage() {
               </p>
               <Link
                 href="/shop"
-                className={`group mt-7 inline-flex items-center gap-2 rounded-full bg-[#78D94F] px-8 py-4 text-sm font-bold text-[#17171B] no-underline transition hover:bg-[#17171B] hover:text-white ${focus}`}
+                className={`group mt-7 inline-flex items-center gap-2 rounded-full bg-[#78D94F] px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#17171B] no-underline transition hover:bg-[#17171B] hover:text-white sm:text-sm ${focus}`}
               >
                 EXPLORE PRODUCTS
                 <ArrowRight

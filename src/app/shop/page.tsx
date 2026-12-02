@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Inter, Montserrat } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import ProductMockup from "@/components/ProductMockup";
 import {
   addToStoreCart,
   toggleStoreWishlist,
@@ -854,14 +855,12 @@ export default function ShopPage() {
                             <Link
                               href={`/products/${product.id}`}
                               aria-label={product.name}
-                              className={`block ${focus}`}
+                              className={`block aspect-[4/4.2] w-full ${focus}`}
                             >
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
+                              <ProductMockup
                                 src={product.image}
                                 alt={product.name}
-                                loading="lazy"
-                                className="aspect-[4/4.2] w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-105"
+                                category={product.category}
                               />
                             </Link>
 

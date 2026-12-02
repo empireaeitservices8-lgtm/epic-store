@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import net from "node:net";
 import tls from "node:tls";
+import { DEFAULT_CATEGORY_BACKGROUNDS } from "@/lib/categoryBackgrounds";
 
 export type DbConfig = {
   host: string;
@@ -445,6 +446,7 @@ export function getSchemaSetupQueries(appDb: string): string[] {
       stock INT NOT NULL DEFAULT 0,
       status VARCHAR(40) NOT NULL DEFAULT 'Active',
       image TEXT NOT NULL,
+      background_image TEXT,
       sales INT NOT NULL DEFAULT 0,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )`,
@@ -486,6 +488,7 @@ export function getSchemaSetupQueries(appDb: string): string[] {
       slug VARCHAR(120) NOT NULL UNIQUE,
       description TEXT NOT NULL,
       image TEXT NOT NULL,
+      default_background TEXT,
       status VARCHAR(40) NOT NULL DEFAULT 'Active',
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )`,
@@ -834,8 +837,42 @@ export async function getHomeEventsFromDb(
   }));
 }
 
+let mediaColumnsReady = false;
+
+export async function ensureMediaColumns(): Promise<void> {
+  if (mediaColumnsReady) return;
+  try {
+    await runInAppDatabase([
+      "ALTER TABLE categories ADD COLUMN IF NOT EXISTS default_background TEXT",
+      "ALTER TABLE products ADD COLUMN IF NOT EXISTS background_image TEXT",
+    ]);
+  } catch {
+    /* ignore if columns already exist on older MySQL dialects */
+  }
+  mediaColumnsReady = true;
+}
+
+export async function getCategoryBackgroundsFromDb(): Promise<
+  Array<{ name: string; defaultBackground: string }>
+> {
+  await ensureSeededDatabase();
+  await ensureMediaColumns();
+  const [res] = await runInAppDatabase([
+    "SELECT name, default_background FROM categories ORDER BY id ASC",
+  ]);
+  return (res?.rows ?? []).map((r) => {
+    const name = r.name ?? "";
+    return {
+      name,
+      defaultBackground:
+        r.default_background || DEFAULT_CATEGORY_BACKGROUNDS[name] || "",
+    };
+  });
+}
+
 export async function getAdminDataFromDb() {
   await ensureSeededDatabase();
+  await ensureMediaColumns();
 
   const [
     productsRes,
@@ -846,10 +883,10 @@ export async function getAdminDataFromDb() {
     reviewsRes,
     enquiriesRes,
   ] = await runInAppDatabase([
-    "SELECT id, name, sku, category, price, stock, status, image, sales FROM products ORDER BY id DESC",
+    "SELECT id, name, sku, category, price, stock, status, image, background_image, sales FROM products ORDER BY id DESC",
     "SELECT id, order_id, first_name, last_name, email, phone, payment_method, total, status, items_json, DATE_FORMAT(created_at, '%d %b %Y') AS formatted_date FROM orders ORDER BY id DESC",
     "SELECT id, name, email, phone, joined, orders_count, spent, status, address FROM customers ORDER BY id DESC",
-    "SELECT id, name, slug, description, image, status FROM categories ORDER BY id ASC",
+    "SELECT id, name, slug, description, image, default_background, status FROM categories ORDER BY id ASC",
     "SELECT id, name, slug, description, image, status, featured FROM collections ORDER BY id ASC",
     "SELECT id, customer, email, product, rating, title, comment, review_date, status FROM reviews ORDER BY id DESC",
     "SELECT id, reference, customer, email, phone, product, quantity, enquiry_date, message, status FROM enquiries ORDER BY id DESC",
@@ -864,6 +901,7 @@ export async function getAdminDataFromDb() {
     stock: Number(r.stock ?? 0),
     status: (r.status ?? "Active") as "Active" | "Draft" | "Out of Stock",
     image: r.image ?? "",
+    backgroundImage: r.background_image ?? "",
     sales: Number(r.sales ?? 0),
   }));
 
@@ -917,14 +955,19 @@ export async function getAdminDataFromDb() {
     address: r.address ?? "",
   }));
 
-  const categories = (categoriesRes?.rows ?? []).map((r) => ({
-    id: Number(r.id),
-    name: r.name ?? "",
-    slug: r.slug ?? "",
-    description: r.description ?? "",
-    image: r.image ?? "",
-    status: (r.status ?? "Active") as "Active" | "Inactive",
-  }));
+  const categories = (categoriesRes?.rows ?? []).map((r) => {
+    const name = r.name ?? "";
+    return {
+      id: Number(r.id),
+      name,
+      slug: r.slug ?? "",
+      description: r.description ?? "",
+      image: r.image ?? "",
+      defaultBackground:
+        r.default_background || DEFAULT_CATEGORY_BACKGROUNDS[name] || "",
+      status: (r.status ?? "Active") as "Active" | "Inactive",
+    };
+  });
 
   const collections = (collectionsRes?.rows ?? []).map((r) => ({
     id: Number(r.id),

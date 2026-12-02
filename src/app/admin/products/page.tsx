@@ -20,7 +20,9 @@ import {
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminHeader from "@/components/admin/AdminHeader";
 import LoadingImage from "@/components/LoadingImage";
+import ProductMockup from "@/components/ProductMockup";
 import CloudinaryImageUpload from "@/components/admin/CloudinaryImageUpload";
+import { DEFAULT_CATEGORY_BACKGROUNDS } from "@/lib/categoryBackgrounds";
 
 /* Fonts: Montserrat for headings, Inter for body/UI */
 const montserrat = Montserrat({
@@ -48,6 +50,7 @@ type Product = {
   stock: number;
   status: ProductStatus;
   image: string;
+  backgroundImage?: string;
 };
 
 const initialProducts: Product[] = [
@@ -132,6 +135,7 @@ const emptyForm = {
   stock: "",
   status: "Active" as ProductStatus,
   image: "",
+  backgroundImage: "",
 };
 
 const head = `${montserrat.className} font-[family-name:var(--font-montserrat)]`;
@@ -140,6 +144,9 @@ const focus =
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>(initialProducts);
+  const [categoryBackgrounds, setCategoryBackgrounds] = useState<
+    Record<string, string>
+  >(DEFAULT_CATEGORY_BACKGROUNDS);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All Categories");
@@ -155,9 +162,22 @@ export default function AdminProductsPage() {
     void (async () => {
       try {
         const res = await fetch("/api/db?view=admin");
-        const data = (await res.json()) as { ok?: boolean; products?: Product[] };
+        const data = (await res.json()) as {
+          ok?: boolean;
+          products?: Product[];
+          categories?: Array<{ name: string; defaultBackground?: string }>;
+        };
         if (data?.ok && Array.isArray(data.products) && data.products.length > 0) {
           setProducts(data.products);
+        }
+        if (data?.ok && Array.isArray(data.categories)) {
+          const nextMap = { ...DEFAULT_CATEGORY_BACKGROUNDS };
+          for (const cat of data.categories) {
+            if (cat.name && cat.defaultBackground) {
+              nextMap[cat.name] = cat.defaultBackground;
+            }
+          }
+          setCategoryBackgrounds(nextMap);
         }
       } catch {
         /* fallback */
@@ -219,6 +239,7 @@ export default function AdminProductsPage() {
       stock: String(product.stock),
       status: product.status,
       image: product.image,
+      backgroundImage: product.backgroundImage ?? "",
     });
     setFormError("");
     setModalOpen(true);
@@ -271,6 +292,7 @@ export default function AdminProductsPage() {
       image:
         form.image.trim() ||
         "https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=300",
+      backgroundImage: form.backgroundImage.trim(),
     };
 
     if (editingId !== null) {
@@ -762,13 +784,45 @@ export default function AdminProductsPage() {
 
                 <div className="sm:col-span-2">
                   <CloudinaryImageUpload
-                    label="Product Image"
+                    label="Product Artwork Image"
                     value={form.image}
                     onChange={(url) => setForm({ ...form, image: url })}
                     folder="epic-store/products"
-                    placeholder="Upload an image or paste a URL"
+                    placeholder="Upload artwork or paste a URL"
                   />
                 </div>
+
+                <div className="sm:col-span-2">
+                  <CloudinaryImageUpload
+                    label="Custom Background Override (Optional)"
+                    value={form.backgroundImage}
+                    onChange={(url) =>
+                      setForm({ ...form, backgroundImage: url })
+                    }
+                    folder="epic-store/product-backgrounds"
+                    placeholder="Leave empty to use the category's default background"
+                    previewClassName="relative h-24 w-36 overflow-hidden rounded-xl border border-gray-200 bg-gray-100"
+                  />
+                </div>
+
+                {form.image.trim() && (
+                  <div className="sm:col-span-2">
+                    <p className="mb-2 text-xs font-bold uppercase tracking-wider text-gray-500">
+                      Live Category Background Preview ({form.category})
+                    </p>
+                    <div className="aspect-[16/10] w-full max-w-sm overflow-hidden rounded-2xl border border-gray-200">
+                      <ProductMockup
+                        src={form.image}
+                        alt={form.name || "Product preview"}
+                        category={form.category}
+                        backgroundUrl={
+                          form.backgroundImage.trim() ||
+                          categoryBackgrounds[form.category]
+                        }
+                      />
+                    </div>
+                  </div>
+                )}
 
                 {formError && (
                   <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-700 sm:col-span-2">
