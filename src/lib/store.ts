@@ -139,12 +139,8 @@ export function getStoreWishlist(): number[] {
   }
 }
 
-export function toggleStoreWishlist(id: number) {
+export function setStoreWishlist(next: number[]) {
   if (typeof window === "undefined") return;
-  const current = getStoreWishlist();
-  const next = current.includes(id)
-    ? current.filter((x) => x !== id)
-    : [...current, id];
   try {
     const raw = JSON.stringify(next);
     cachedWishRaw = raw;
@@ -156,8 +152,27 @@ export function toggleStoreWishlist(id: number) {
   }
 }
 
+export function toggleStoreWishlist(id: number) {
+  if (typeof window === "undefined") return;
+  const current = getStoreWishlist();
+  const next = current.includes(id)
+    ? current.filter((x) => x !== id)
+    : [...current, id];
+  setStoreWishlist(next);
+}
+
+export function removeFromStoreWishlist(id: number) {
+  if (typeof window === "undefined") return;
+  const current = getStoreWishlist();
+  setStoreWishlist(current.filter((x) => x !== id));
+}
+
+export function clearStoreWishlist() {
+  setStoreWishlist([]);
+}
+
 function subscribeStore(callback: () => void) {
-  if (typeof window === "undefined") return () => {};
+  if (typeof window === "undefined") return () => { };
   const onStorage = (e: StorageEvent) => {
     if (e.key === CART_KEY || e.key === WISHLIST_KEY || e.key === null) {
       callback();

@@ -3,9 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Inter, Montserrat } from "next/font/google";
+import { Heart } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { getStoreCart, setStoreCart } from "@/lib/store";
+import {
+  getStoreCart,
+  setStoreCart,
+  toggleStoreWishlist,
+  useStoreWishlist,
+} from "@/lib/store";
 
 /* Fonts: Montserrat for headings, Inter for body/UI */
 const montserrat = Montserrat({
@@ -31,28 +37,6 @@ type CartItem = {
   image: string;
   quantity: number;
 };
-
-/* TODO: replace with your real cart state / API */
-const initialCart: CartItem[] = [
-  {
-    id: 1,
-    name: "Football Stadium Legends Metal Poster (A3)",
-    category: "Metal Posters",
-    price: 699,
-    oldPrice: 999,
-    image: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=500&q=85",
-    quantity: 1,
-  },
-  {
-    id: 2,
-    name: "F1 Circuit Telemetry XXL Desk Pad",
-    category: "Desk Pad",
-    price: 899,
-    oldPrice: 1299,
-    image: "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=500&q=85",
-    quantity: 1,
-  },
-];
 
 const FREE_DELIVERY_AT = 999; /* same rule as before */
 const DELIVERY_CHARGE = 49;
@@ -125,7 +109,8 @@ function Icon({
 }
 
 export default function CartPage() {
-  const [cartItems, setCartItems] = useState<CartItem[]>(initialCart);
+  const wishlist = useStoreWishlist();
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [removing, setRemoving] = useState<number | null>(null);
   const [undo, setUndo] = useState<{ item: CartItem; index: number } | null>(null);
   const [ready, setReady] = useState(false);
@@ -139,12 +124,7 @@ export default function CartPage() {
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
-      const stored = getStoreCart();
-      if (stored.length > 0) {
-        setCartItems(stored);
-      } else {
-        setStoreCart(initialCart);
-      }
+      setCartItems(getStoreCart());
       setReady(true);
     });
     return () => {
@@ -195,7 +175,8 @@ export default function CartPage() {
   const itemCount = cartItems.reduce((n, i) => n + i.quantity, 0);
   const subtotal = cartItems.reduce((t, i) => t + i.price * i.quantity, 0);
   const originalTotal = cartItems.reduce((t, i) => t + i.oldPrice * i.quantity, 0);
-  const deliveryCharge = subtotal === 0 || subtotal >= FREE_DELIVERY_AT ? 0 : DELIVERY_CHARGE;
+  const deliveryCharge =
+    subtotal === 0 || subtotal >= FREE_DELIVERY_AT ? 0 : DELIVERY_CHARGE;
   const total = subtotal + deliveryCharge;
   const totalSavings = originalTotal - subtotal;
 
@@ -344,6 +325,7 @@ export default function CartPage() {
                 {cartItems.map((item, i) => {
                   const isRemoving = removing === item.id;
                   const off = Math.round((1 - item.price / item.oldPrice) * 100);
+                  const isWishlisted = wishlist.includes(item.id);
                   return (
                     <li
                       key={item.id}
@@ -401,14 +383,38 @@ export default function CartPage() {
                                 </div>
                               </div>
 
-                              <button
-                                type="button"
-                                onClick={() => removeItem(item.id)}
-                                aria-label={`Remove ${item.name} from cart`}
-                                className={`grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-gray-400 transition duration-300 hover:bg-red-50 hover:text-red-500 ${focus}`}
-                              >
-                                <Icon name="trash" />
-                              </button>
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => toggleStoreWishlist(item.id)}
+                                  aria-label={
+                                    isWishlisted
+                                      ? `Remove ${item.name} from wishlist`
+                                      : `Save ${item.name} to wishlist`
+                                  }
+                                  aria-pressed={isWishlisted}
+                                  className={`grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent transition duration-300 ${focus} ${
+                                    isWishlisted
+                                      ? "text-[#78D94F] hover:bg-[#78D94F]/15"
+                                      : "text-gray-400 hover:bg-gray-100 hover:text-[#17171B]"
+                                  }`}
+                                >
+                                  <Heart
+                                    className={`h-4 w-4 ${
+                                      isWishlisted ? "fill-current" : ""
+                                    }`}
+                                  />
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => removeItem(item.id)}
+                                  aria-label={`Remove ${item.name} from cart`}
+                                  className={`grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-gray-400 transition duration-300 hover:bg-red-50 hover:text-red-500 ${focus}`}
+                                >
+                                  <Icon name="trash" />
+                                </button>
+                              </div>
                             </div>
 
                             {/* Quantity + line total */}

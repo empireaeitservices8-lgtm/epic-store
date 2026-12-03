@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Inter, Montserrat } from "next/font/google";
 import {
@@ -14,7 +14,13 @@ import {
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ProductMockup from "@/components/ProductMockup";
-import { addToStoreCart } from "@/lib/store";
+import { CATALOG_PRODUCTS } from "@/lib/catalog";
+import {
+  addToStoreCart,
+  clearStoreWishlist,
+  removeFromStoreWishlist,
+  useStoreWishlist,
+} from "@/lib/store";
 
 /* Fonts: Montserrat for headings, Inter for body/UI */
 const montserrat = Montserrat({
@@ -31,57 +37,7 @@ const inter = Inter({
   display: "swap",
 });
 
-type WishlistProduct = {
-  id: number;
-  name: string;
-  category: string;
-  price: number;
-  oldPrice: number;
-  image: string;
-  rating: number;
-};
-
-const initialProducts: WishlistProduct[] = [
-  {
-    id: 1,
-    name: "Football Stadium Legends Metal Poster (A3)",
-    category: "Metal Posters",
-    price: 699,
-    oldPrice: 999,
-    image:
-      "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=700&q=85",
-    rating: 4.9,
-  },
-  {
-    id: 2,
-    name: "F1 Circuit Telemetry XXL Desk Pad",
-    category: "Desk Pad",
-    price: 899,
-    oldPrice: 1299,
-    image:
-      "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=700&q=85",
-    rating: 4.8,
-  },
-  {
-    id: 3,
-    name: "Autographed Football Signed Jersey Frame",
-    category: "Signed Jersey Frame",
-    price: 1499,
-    oldPrice: 1999,
-    image: "/products/signed-jersey-frame.jpg",
-    rating: 4.9,
-  },
-  {
-    id: 4,
-    name: "Marvel & DC Superhero Metal Poster (A2)",
-    category: "Metal Posters",
-    price: 999,
-    oldPrice: 1399,
-    image:
-      "https://images.unsplash.com/photo-1635805737707-575885ab0820?w=700&q=85",
-    rating: 4.8,
-  },
-];
+type WishlistProduct = (typeof CATALOG_PRODUCTS)[number];
 
 const head = `${montserrat.className} font-[family-name:var(--font-montserrat)]`;
 const focus =
@@ -90,9 +46,17 @@ const revealCls =
   "translate-y-8 opacity-0 transition-all duration-700 motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none data-[in=1]:translate-y-0 data-[in=1]:opacity-100";
 
 export default function WishlistPage() {
-  const [products, setProducts] = useState(initialProducts);
+  const wishlistIds = useStoreWishlist();
   const [cartMessage, setCartMessage] = useState("");
   const pageRef = useRef<HTMLElement>(null);
+
+  const products = useMemo(
+    () =>
+      wishlistIds
+        .map((id) => CATALOG_PRODUCTS.find((p) => p.id === id))
+        .filter((p): p is WishlistProduct => Boolean(p)),
+    [wishlistIds]
+  );
 
   useEffect(() => {
     const root = pageRef.current;
@@ -112,7 +76,7 @@ export default function WishlistPage() {
   }, [products.length]);
 
   const removeProduct = (id: number) => {
-    setProducts((current) => current.filter((product) => product.id !== id));
+    removeFromStoreWishlist(id);
   };
 
   const addToCart = (product: WishlistProduct) => {
@@ -122,7 +86,7 @@ export default function WishlistPage() {
 
   return (
     <>
-      <Header wishlistCount={products.length} />
+      <Header />
 
       <main
         ref={pageRef}
@@ -190,7 +154,7 @@ export default function WishlistPage() {
               {products.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => setProducts([])}
+                  onClick={() => clearStoreWishlist()}
                   className={`inline-flex cursor-pointer items-center gap-2 rounded-full border border-gray-200 bg-white px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 ${focus}`}
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
