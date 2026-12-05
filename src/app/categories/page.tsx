@@ -7,6 +7,7 @@ import { ArrowRight } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import LoadingImage from "@/components/LoadingImage";
+import { useStorefrontData } from "@/lib/useStorefrontData";
 
 /* Fonts: Montserrat for headings, Inter for body/UI */
 const montserrat = Montserrat({
@@ -23,35 +24,6 @@ const inter = Inter({
   display: "swap",
 });
 
-const categories = [
-  {
-    name: "Metal Posters",
-    slug: "metal-posters",
-    description:
-      "HD glossy and matte aluminium metal wall posters available in A4, A3, and A2 sizes with tool-free magnetic wall mounting.",
-    image:
-      "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=900&q=85",
-    count: "Explore Metal Posters",
-  },
-  {
-    name: "Desk Pad",
-    slug: "desk-pad",
-    description:
-      "Premium XXL anti-fray gaming and workspace desk pads crafted with an ultra-smooth micro-weave surface and non-slip rubber base.",
-    image:
-      "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=900&q=85",
-    count: "Explore Desk Pads",
-  },
-  {
-    name: "Signed Jersey Frame",
-    slug: "signed-jersey-frame",
-    description:
-      "Museum-grade shadow-box display frames engineered to showcase and protect autographed football and cricket jerseys.",
-    image: "/products/signed-jersey-frame.jpg",
-    count: "Explore Jersey Frames",
-  },
-];
-
 const head = `${montserrat.className} font-[family-name:var(--font-montserrat)]`;
 const focus =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#78D94F]";
@@ -60,6 +32,7 @@ const revealCls =
   "translate-y-8 opacity-0 transition-all duration-700 motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none data-[in=1]:translate-y-0 data-[in=1]:opacity-100";
 
 export default function CategoriesPage() {
+  const { categories } = useStorefrontData();
   const pageRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -200,7 +173,7 @@ export default function CategoriesPage() {
                       href={`/shop?category=${category.slug}`}
                       className={`inline-flex items-center gap-2 rounded-full bg-[#F7F8F5] px-4 py-2 text-xs font-semibold text-[#17171B] no-underline transition hover:bg-[#78D94F] ${focus}`}
                     >
-                      {category.count}
+                      Explore {category.name}
                       <ArrowRight
                         className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1"
                         aria-hidden="true"

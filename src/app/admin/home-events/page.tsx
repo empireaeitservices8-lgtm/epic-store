@@ -12,8 +12,27 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { Inter, Montserrat } from "next/font/google";
+import AdminSidebar from "@/components/admin/AdminSidebar";
+import AdminHeader from "@/components/admin/AdminHeader";
 import CloudinaryImageUpload from "@/components/admin/CloudinaryImageUpload";
 import LoadingImage from "@/components/LoadingImage";
+
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-montserrat",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const head = `${montserrat.className} font-[family-name:var(--font-montserrat)]`;
 
 type HomeEvent = {
   id: number;
@@ -56,6 +75,7 @@ export default function AdminHomeEventsPage() {
   const [events, setEvents] = useState<HomeEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | "active" | "draft">("all");
   const [modalOpen, setModalOpen] = useState(false);
@@ -211,16 +231,33 @@ export default function AdminHomeEventsPage() {
   const activeCount = events.filter((e) => e.active).length;
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <p className="m-0 text-xs font-bold uppercase tracking-[0.2em] text-green-700">
-            Dynamic Storefront
-          </p>
-          <h1 className="m-0 mt-1 text-2xl font-bold text-[#17171B] sm:text-3xl">
-            Homepage Events &amp; Banners
-          </h1>
+    <div
+      className={`${montserrat.variable} ${inter.variable} min-h-screen bg-[#F7F8F5] font-[family-name:var(--font-inter)]`}
+    >
+      <AdminSidebar
+        mobileOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+      />
+
+      <div className="lg:pl-64">
+        <AdminHeader
+          onMenuClick={() => setMobileMenuOpen(true)}
+          search={search}
+          onSearchChange={setSearch}
+        />
+
+        <main className="space-y-6 p-4 sm:p-6 lg:p-8">
+          {/* Header */}
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <p className="m-0 text-xs font-bold uppercase tracking-[0.2em] text-green-700">
+                Dynamic Storefront
+              </p>
+              <h1
+                className={`${head} m-0 mt-1 text-2xl font-semibold text-[#17171B] sm:text-3xl`}
+              >
+                Homepage Events &amp; Banners
+              </h1>
           <p className="m-0 mt-1 text-sm text-gray-500">
             Add, edit, or activate seasonal events and hero slides shown live on
             the homepage ({activeCount} active).
@@ -604,6 +641,8 @@ export default function AdminHomeEventsPage() {
           </div>
         </div>
       )}
+        </main>
+      </div>
     </div>
   );
 }

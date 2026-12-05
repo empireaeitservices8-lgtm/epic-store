@@ -60,6 +60,8 @@ type ProductMockupProps = {
   alt: string;
   category: string;
   backgroundUrl?: string;
+  backgroundClassName?: string;
+  posterScaleClass?: string;
   className?: string;
 };
 
@@ -68,6 +70,8 @@ export default function ProductMockup({
   alt,
   category,
   backgroundUrl,
+  backgroundClassName = "",
+  posterScaleClass = "scale-100",
   className = "",
 }: ProductMockupProps) {
   const backgrounds = useCategoryBackgrounds();
@@ -90,24 +94,23 @@ export default function ProductMockup({
         src={resolvedBackground}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+        className={`pointer-events-none absolute inset-0 h-full w-full object-cover brightness-[1.03] contrast-[1.04] ${backgroundClassName}`}
       />
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,transparent_35%,rgba(0,0,0,0.22)_100%)]" />
+      {/* Warm overhead gallery spotlight + subtle edge vignette */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(255,250,238,0.18),transparent_60%),radial-gradient(circle_at_50%_50%,transparent_48%,rgba(10,12,16,0.24)_100%)]" />
 
       {/* Product Artwork Mounted on Category Background */}
       <div
-        className={`relative flex h-full w-full items-center justify-center px-3 ${
-          isDeskPad ? "pb-3 pt-10" : "pb-6 pt-3"
-        }`}
+        className={`relative flex h-full w-full justify-center px-3 ${isDeskPad ? "items-end pb-5 pt-16 sm:pb-7" : "items-center pb-7 pt-5"
+          }`}
       >
         <div
-          className={`relative overflow-hidden bg-white transition-transform duration-700 ease-out group-hover:scale-[1.04] ${
-            isDeskPad
-              ? "aspect-[16/9] w-[78%] rounded-md border border-white/25 shadow-[0_14px_28px_rgba(0,0,0,0.55)]"
+          className={`relative overflow-hidden bg-white transition-transform duration-500 ease-out group-hover:scale-[1.03] ${posterScaleClass} ${isDeskPad
+              ? "aspect-[16/8.2] w-[76%] rounded-lg border-2 border-[#17171B]/80 shadow-[0_14px_28px_rgba(0,0,0,0.58),0_3px_8px_rgba(0,0,0,0.35)] ring-1 ring-white/15"
               : isJerseyFrame
-                ? "aspect-[4/5] w-[54%] rounded-sm border-[4px] border-[#141416] shadow-[0_20px_38px_rgba(0,0,0,0.68)] ring-1 ring-white/15"
-                : "aspect-[4/5] w-[52%] rounded-[3px] border-[2px] border-[#0E0F12] shadow-[0_18px_36px_rgba(0,0,0,0.65)] ring-1 ring-white/15"
-          }`}
+                ? "aspect-[4/5] w-[30%] rounded-[2px] border-[3px] border-[#141416] shadow-[0_24px_44px_-8px_rgba(0,0,0,0.48),0_8px_18px_-4px_rgba(0,0,0,0.28)] ring-1 ring-white/25"
+                : "aspect-[4/5] w-[30%] rounded-[2px] border border-black/15 shadow-[0_24px_44px_-8px_rgba(0,0,0,0.44),0_8px_18px_-4px_rgba(0,0,0,0.24)] ring-1 ring-white/25"
+            }`}
         >
           <LoadingImage
             src={src}

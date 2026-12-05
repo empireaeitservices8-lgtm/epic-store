@@ -442,9 +442,15 @@ export function getSchemaSetupQueries(appDb: string): string[] {
       name VARCHAR(190) NOT NULL,
       sku VARCHAR(64) NOT NULL UNIQUE,
       category VARCHAR(120) NOT NULL,
+      collection_name VARCHAR(160) DEFAULT '',
       price DECIMAL(10,2) NOT NULL DEFAULT 0,
+      old_price DECIMAL(10,2) NOT NULL DEFAULT 0,
       stock INT NOT NULL DEFAULT 0,
       status VARCHAR(40) NOT NULL DEFAULT 'Active',
+      badge VARCHAR(60) DEFAULT '',
+      rating DECIMAL(3,1) NOT NULL DEFAULT 4.8,
+      reviews_count INT NOT NULL DEFAULT 0,
+      description TEXT,
       image TEXT NOT NULL,
       background_image TEXT,
       sales INT NOT NULL DEFAULT 0,
@@ -591,112 +597,17 @@ export async function ensureSeededDatabase(): Promise<void> {
   if (seedCompleted) return;
 
   const counts = await runInAppDatabase([
-    "SELECT COUNT(*) AS c FROM products",
-    "SELECT COUNT(*) AS c FROM orders",
-    "SELECT COUNT(*) AS c FROM customers",
     "SELECT COUNT(*) AS c FROM categories",
-    "SELECT COUNT(*) AS c FROM collections",
-    "SELECT COUNT(*) AS c FROM reviews",
-    "SELECT COUNT(*) AS c FROM enquiries",
-    "SELECT COUNT(*) AS c FROM home_events",
   ]);
 
   const seedQueries: string[] = [];
 
   if (Number(counts[0]?.rows?.[0]?.c ?? 0) === 0) {
     seedQueries.push(
-      `INSERT IGNORE INTO products (name, sku, category, price, stock, status, image, sales) VALUES
-      ('Football Legends Metal Poster (A3)', 'EP-MET-001', 'Metal Posters', 699, 45, 'Active', 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=300', 184),
-      ('F1 Racing Telemetry Desk Pad', 'EP-DSK-002', 'Desk Pad', 899, 32, 'Active', 'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=300', 156),
-      ('Autographed Football Signed Jersey Frame', 'EP-FRM-003', 'Signed Jersey Frame', 2499, 14, 'Active', '/products/signed-jersey-frame.jpg', 132),
-      ('Anime Shonen Edition Metal Poster (A2)', 'EP-MET-004', 'Metal Posters', 999, 22, 'Active', 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=300', 98),
-      ('Pro Gaming & Characters XXL Desk Pad', 'EP-DSK-005', 'Desk Pad', 949, 18, 'Active', 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=300', 76),
-      ('Championship Cricket Signed Jersey Frame', 'EP-FRM-006', 'Signed Jersey Frame', 2799, 8, 'Active', 'https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=300', 64)`
-    );
-  }
-
-  if (Number(counts[1]?.rows?.[0]?.c ?? 0) === 0) {
-    seedQueries.push(
-      `INSERT IGNORE INTO orders (order_id, first_name, last_name, email, phone, address, landmark, city, state, pincode, payment_method, subtotal, delivery, total, status, items_json) VALUES
-      ('EP20261119001', 'Alex', 'Johnson', 'alex@example.com', '+91 98765 43210', '123 Marine Drive', 'Near Metro', 'Kochi', 'Kerala', '682001', 'Paid', 1598, 0, 1598, 'Processing', '[{"id":1,"name":"Football Legends Metal Poster (A3)","price":699,"quantity":1},{"id":2,"name":"F1 Racing Telemetry Desk Pad","price":899,"quantity":1}]'),
-      ('EP20261118002', 'Priya', 'Sharma', 'priya@example.com', '+91 98765 12345', '45 Indiranagar', '', 'Bengaluru', 'Karnataka', '560038', 'Paid', 899, 0, 899, 'Shipped', '[{"id":2,"name":"F1 Racing Telemetry Desk Pad","price":899,"quantity":1}]'),
-      ('EP20261117003', 'Rahul', 'Kumar', 'rahul@example.com', '+91 91234 56789', '18 Anna Nagar', '', 'Chennai', 'Tamil Nadu', '600040', 'COD', 2499, 0, 2499, 'Pending', '[{"id":3,"name":"Autographed Football Signed Jersey Frame","price":2499,"quantity":1}]'),
-      ('EP20261116004', 'Sneha', 'Thomas', 'sneha@example.com', '+91 99887 76655', '88 Swaraj Round', '', 'Thrissur', 'Kerala', '680001', 'Paid', 1948, 0, 1948, 'Delivered', '[{"id":4,"name":"Anime Shonen Edition Metal Poster (A2)","price":999,"quantity":1},{"id":5,"name":"Pro Gaming & Characters XXL Desk Pad","price":949,"quantity":1}]'),
-      ('EP20261115005', 'Arjun', 'Das', 'arjun@example.com', '+91 90909 80808', '12 Beach Road', '', 'Kozhikode', 'Kerala', '673001', 'Refunded', 699, 0, 699, 'Cancelled', '[{"id":1,"name":"Football Legends Metal Poster (A3)","price":699,"quantity":1}]'),
-      ('EP20261114006', 'Meera', 'Nair', 'meera@example.com', '+91 98989 78787', '77 Boat Jetty Road', '', 'Alappuzha', 'Kerala', '688001', 'Paid', 2799, 0, 2799, 'Delivered', '[{"id":6,"name":"Championship Cricket Signed Jersey Frame","price":2799,"quantity":1}]')`
-    );
-  }
-
-  if (Number(counts[2]?.rows?.[0]?.c ?? 0) === 0) {
-    seedQueries.push(
-      `INSERT IGNORE INTO customers (name, email, phone, joined, orders_count, spent, status, address) VALUES
-      ('Alex Johnson', 'alex@example.com', '+91 98765 43210', '10 Nov 2026', 8, 6490, 'Active', 'Kochi, Kerala, India'),
-      ('Priya Sharma', 'priya@example.com', '+91 98765 12345', '08 Nov 2026', 5, 4299, 'Active', 'Bengaluru, Karnataka, India'),
-      ('Rahul Kumar', 'rahul@example.com', '+91 91234 56789', '05 Nov 2026', 3, 2499, 'Active', 'Chennai, Tamil Nadu, India'),
-      ('Sneha Thomas', 'sneha@example.com', '+91 99887 76655', '01 Nov 2026', 12, 9870, 'Active', 'Thrissur, Kerala, India'),
-      ('Arjun Das', 'arjun@example.com', '+91 90909 80808', '28 Oct 2026', 1, 699, 'Inactive', 'Kozhikode, Kerala, India'),
-      ('Meera Nair', 'meera@example.com', '+91 98989 78787', '22 Oct 2026', 6, 5199, 'Active', 'Alappuzha, Kerala, India')`
-    );
-  }
-
-  if (Number(counts[3]?.rows?.[0]?.c ?? 0) === 0) {
-    seedQueries.push(
-      `INSERT IGNORE INTO categories (name, slug, description, image, status) VALUES
-      ('Metal Posters', 'metal-posters', 'HD glossy and matte aluminium metal wall posters in A4, A3, and A2 sizes.', 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=300', 'Active'),
-      ('Desk Pad', 'desk-pad', 'Premium XXL anti-fray gaming and workspace micro-weave desk pads.', 'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=300', 'Active'),
-      ('Signed Jersey Frame', 'signed-jersey-frame', 'Museum-grade shadow-box display frames for autographed sports jerseys.', '/products/signed-jersey-frame.jpg', 'Active')`
-    );
-  }
-
-  seedQueries.push(
-    `UPDATE products SET image = '/products/signed-jersey-frame.jpg' WHERE image LIKE '%photo-1508098682722-e99c43a406b2%'`,
-    `UPDATE categories SET image = '/products/signed-jersey-frame.jpg' WHERE image LIKE '%photo-1508098682722-e99c43a406b2%'`,
-    `UPDATE categories SET name = 'Metal Posters' WHERE name = 'Metal Posters'`,
-    `UPDATE products SET category = 'Metal Posters' WHERE category = 'Metal Posters'`
-  );
-
-  if (Number(counts[4]?.rows?.[0]?.c ?? 0) === 0) {
-    seedQueries.push(
-      `INSERT IGNORE INTO collections (name, slug, description, image, status, featured) VALUES
-      ('Football', 'football', 'Celebrate the beautiful game with metal posters, signed jersey frames, and desk pads featuring football legends.', 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=600', 'Active', 1),
-      ('Cricket', 'cricket', 'Tribute prints, framed jersey displays, and collector artwork dedicated to world cricket icons.', 'https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=600', 'Active', 1),
-      ('Movie, Series & Characters (DC, Marvel)', 'movie-series-characters', 'Action-packed DC, Marvel, and cult cinema artwork printed on vibrant HD metal posters and desk pads.', 'https://images.unsplash.com/photo-1635805737707-575885ab0820?w=600', 'Active', 1),
-      ('Anime', 'anime', 'High-contrast anime metal posters and desk pads inspired by iconic characters and worlds.', 'https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600', 'Active', 1),
-      ('Cars, Bike & F1', 'cars-bike-f1', 'High-octane Formula 1 racers, JDM legends, hypercars, and superbikes rendered on metallic wall art.', 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=600', 'Active', 1),
-      ('Games and Characters', 'games-and-characters', '30+ signature gaming designs spanning open-world epics, esports classics, and legendary game characters.', 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600', 'Active', 0),
-      ('Lady Boss', 'lady-boss', 'Bold, modern wall art and workspace pieces celebrating women leaders, entrepreneurs, and ambition.', 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=600', 'Active', 0),
-      ('Gym and Motivation', 'gym-and-motivation', 'High-impact motivational typography and physique artwork engineered for home gyms, studios, and offices.', 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600', 'Active', 0)`
-    );
-  }
-
-  if (Number(counts[5]?.rows?.[0]?.c ?? 0) === 0) {
-    seedQueries.push(
-      `INSERT IGNORE INTO reviews (customer, email, product, rating, title, comment, review_date, status) VALUES
-      ('Alex Johnson', 'alex@example.com', 'Astronaut Space Poster', 5, 'Amazing quality!', 'The print quality is excellent and the colors look beautiful. It arrived safely packaged.', '19 Nov 2026', 'Approved'),
-      ('Priya Sharma', 'priya@example.com', 'Abstract Modern Art', 4, 'Very good product', 'The design looks great on my wall. Delivery took a little longer than expected.', '18 Nov 2026', 'Pending'),
-      ('Rahul Kumar', 'rahul@example.com', 'Vintage Aesthetic Poster', 3, 'Good but could improve', 'The design is nice, but I expected slightly thicker paper.', '17 Nov 2026', 'Pending'),
-      ('Sneha Thomas', 'sneha@example.com', 'Nature Landscape Print', 5, 'Beautiful artwork', 'Absolutely loved this print. The colors are vibrant and it looks premium.', '16 Nov 2026', 'Approved'),
-      ('Arjun Das', 'arjun@example.com', 'Minimalist Wall Art', 1, 'Not satisfied', 'The product I received was damaged. I have contacted support regarding this.', '15 Nov 2026', 'Rejected')`
-    );
-  }
-
-  if (Number(counts[6]?.rows?.[0]?.c ?? 0) === 0) {
-    seedQueries.push(
-      `INSERT IGNORE INTO enquiries (reference, customer, email, phone, product, quantity, enquiry_date, message, status) VALUES
-      ('ENQ-2026-001', 'Ananya Menon', 'ananya@example.com', '+91 98765 12345', 'Custom Canvas Print', 3, '19 Nov 2026', 'I would like three canvas prints with my own family photographs. Please share the available sizes and pricing.', 'New'),
-      ('ENQ-2026-002', 'Vishnu Raj', 'vishnu@example.com', '+91 98765 22222', 'Personalized Poster', 5, '18 Nov 2026', 'Need five customized posters for an office event. Please let me know the bulk price.', 'In Progress'),
-      ('ENQ-2026-003', 'Diya Thomas', 'diya@example.com', '+91 98765 33333', 'Custom Wall Art', 2, '17 Nov 2026', 'I have a design file and would like to print it as wall art.', 'Completed'),
-      ('ENQ-2026-004', 'Nikhil Kumar', 'nikhil@example.com', '+91 98765 44444', 'Photo Stickers', 20, '16 Nov 2026', 'Looking for twenty personalized stickers for a birthday event.', 'New'),
-      ('ENQ-2026-005', 'Riya Nair', 'riya@example.com', '+91 98765 55555', 'Custom Canvas Print', 1, '15 Nov 2026', 'Please provide a quotation for a large canvas print.', 'Rejected')`
-    );
-  }
-
-  if (Number(counts[7]?.rows?.[0]?.c ?? 0) === 0) {
-    seedQueries.push(
-      `INSERT IGNORE INTO home_events (title, eyebrow, headline_line1, headline_line2, description, cta_label, cta_href, badge_text, banner_image, ticker_text, active, sort_order) VALUES
-      ('Epic Wall Drop 2026', 'DISCOVER YOUR STYLE', 'MAKE YOUR', 'WALLS EPIC.', 'Transform your space with premium metal posters, creative wall art and unique collections. Find something that speaks to you.', 'SHOP NOW', '/shop', 'ART THAT INSPIRES', '/Home-page/hero-slide-1.jpg', 'PREMIUM POSTERS, CREATIVE WALL ART, MINIMAL PRINTS, BOLD TYPOGRAPHY, NEW DROPS, SHIPPING ACROSS INDIA', 1, 1),
-      ('Curated Collections Showcase', 'CURATED COLLECTIONS', 'FRAME YOUR', 'STORY.', 'From bold typography to calm minimal prints, explore collections made to fit the way you live.', 'EXPLORE COLLECTIONS', '/collections', 'MADE TO BE SEEN', '/Home-page/hero-slide-2.jpg', 'CURATED COLLECTIONS, METAL POSTERS, DESK PADS, SIGNED JERSEY FRAMES, FREE PAN-INDIA SHIPPING', 1, 2),
-      ('Matchday & Motorsport Fest', 'LIMITED SEASONAL EVENT', 'MATCHDAY', 'LEGENDS DROP.', 'Celebrate iconic football, cricket, and Formula 1 moments with limited-edition metallic wall art and signed jersey frames.', 'SHOP SPORTS DROP', '/shop?collection=Football', 'EVENT SPECIAL', '/Home-page/hero-slide-3.jpg', 'MATCHDAY DROP, FOOTBALL & CRICKET, F1 TELEMETRY, 3-PIECE BUNDLE SAVINGS, LIMITED EDITION', 0, 3)`
+      `INSERT IGNORE INTO categories (name, slug, description, image, default_background, status) VALUES
+      ('Metal Posters', 'metal-posters', 'HD glossy and matte aluminium metal wall posters in A4, A3, and A2 sizes.', '/backgrounds/metal-poster-wall-bg.jpg', '/backgrounds/metal-poster-wall-bg.jpg', 'Active'),
+      ('Desk Pad', 'desk-pad', 'Premium XXL anti-fray gaming and workspace micro-weave desk pads.', '/Home-page/hero-slide-2.jpg', '/Home-page/hero-slide-2.jpg', 'Active'),
+      ('Signed Jersey Frame', 'signed-jersey-frame', 'Museum-grade shadow-box display frames for autographed sports jerseys.', '/products/signed-jersey-frame.jpg', '/Home-page/custom-wall-bg.jpg', 'Active')`
     );
   }
 
@@ -777,39 +688,48 @@ export const DEFAULT_HOME_EVENTS: HomeEventRecord[] = [
 ];
 
 let homeEventsReady = false;
+let homeEventsInitPromise: Promise<void> | null = null;
 
 export async function ensureHomeEventsTable(): Promise<void> {
   if (homeEventsReady) return;
-  await runInAppDatabase([
-    `CREATE TABLE IF NOT EXISTS home_events (
-      id INT AUTO_INCREMENT PRIMARY KEY,
-      title VARCHAR(180) NOT NULL,
-      eyebrow VARCHAR(120) NOT NULL DEFAULT '',
-      headline_line1 VARCHAR(120) NOT NULL DEFAULT '',
-      headline_line2 VARCHAR(120) NOT NULL DEFAULT '',
-      description TEXT,
-      cta_label VARCHAR(80) NOT NULL DEFAULT 'SHOP NOW',
-      cta_href VARCHAR(255) NOT NULL DEFAULT '/shop',
-      badge_text VARCHAR(80) NOT NULL DEFAULT '',
-      banner_image TEXT,
-      ticker_text VARCHAR(255) NOT NULL DEFAULT '',
-      active TINYINT(1) NOT NULL DEFAULT 1,
-      sort_order INT NOT NULL DEFAULT 0,
-      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    )`,
-  ]);
-  const [countRes] = await runInAppDatabase([
-    "SELECT COUNT(*) AS c FROM home_events",
-  ]);
-  if (Number(countRes?.rows?.[0]?.c ?? 0) === 0) {
+  if (homeEventsInitPromise) return homeEventsInitPromise;
+
+  homeEventsInitPromise = (async () => {
     await runInAppDatabase([
-      `INSERT IGNORE INTO home_events (title, eyebrow, headline_line1, headline_line2, description, cta_label, cta_href, badge_text, banner_image, ticker_text, active, sort_order) VALUES
-      ('Epic Wall Drop 2026', 'DISCOVER YOUR STYLE', 'MAKE YOUR', 'WALLS EPIC.', 'Transform your space with premium metal posters, creative wall art and unique collections. Find something that speaks to you.', 'SHOP NOW', '/shop', 'ART THAT INSPIRES', '/Home-page/hero-slide-1.jpg', 'PREMIUM POSTERS, CREATIVE WALL ART, MINIMAL PRINTS, BOLD TYPOGRAPHY, NEW DROPS, SHIPPING ACROSS INDIA', 1, 1),
-      ('Curated Collections Showcase', 'CURATED COLLECTIONS', 'FRAME YOUR', 'STORY.', 'From bold typography to calm minimal prints, explore collections made to fit the way you live.', 'EXPLORE COLLECTIONS', '/collections', 'MADE TO BE SEEN', '/Home-page/hero-slide-2.jpg', 'CURATED COLLECTIONS, METAL POSTERS, DESK PADS, SIGNED JERSEY FRAMES, FREE PAN-INDIA SHIPPING', 1, 2),
-      ('Matchday & Motorsport Fest', 'LIMITED SEASONAL EVENT', 'MATCHDAY', 'LEGENDS DROP.', 'Celebrate iconic football, cricket, and Formula 1 moments with limited-edition metallic wall art and signed jersey frames.', 'SHOP SPORTS DROP', '/shop?collection=Football', 'EVENT SPECIAL', '/Home-page/hero-slide-3.jpg', 'MATCHDAY DROP, FOOTBALL & CRICKET, F1 TELEMETRY, 3-PIECE BUNDLE SAVINGS, LIMITED EDITION', 0, 3)`,
+      `CREATE TABLE IF NOT EXISTS home_events (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        title VARCHAR(180) NOT NULL,
+        eyebrow VARCHAR(120) NOT NULL DEFAULT '',
+        headline_line1 VARCHAR(120) NOT NULL DEFAULT '',
+        headline_line2 VARCHAR(120) NOT NULL DEFAULT '',
+        description TEXT,
+        cta_label VARCHAR(80) NOT NULL DEFAULT 'SHOP NOW',
+        cta_href VARCHAR(255) NOT NULL DEFAULT '/shop',
+        badge_text VARCHAR(80) NOT NULL DEFAULT '',
+        banner_image TEXT,
+        ticker_text VARCHAR(255) NOT NULL DEFAULT '',
+        active TINYINT(1) NOT NULL DEFAULT 1,
+        sort_order INT NOT NULL DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )`,
     ]);
-  }
-  homeEventsReady = true;
+    const [countRes] = await runInAppDatabase([
+      "SELECT COUNT(*) AS c FROM home_events",
+    ]);
+    if (Number(countRes?.rows?.[0]?.c ?? 0) === 0) {
+      await runInAppDatabase([
+        `INSERT IGNORE INTO home_events (title, eyebrow, headline_line1, headline_line2, description, cta_label, cta_href, badge_text, banner_image, ticker_text, active, sort_order) VALUES
+        ('Epic Wall Drop 2026', 'DISCOVER YOUR STYLE', 'MAKE YOUR', 'WALLS EPIC.', 'Transform your space with premium metal posters, creative wall art and unique collections. Find something that speaks to you.', 'SHOP NOW', '/shop', 'ART THAT INSPIRES', '/Home-page/hero-slide-1.jpg', 'PREMIUM POSTERS, CREATIVE WALL ART, MINIMAL PRINTS, BOLD TYPOGRAPHY, NEW DROPS, SHIPPING ACROSS INDIA', 1, 1),
+        ('Curated Collections Showcase', 'CURATED COLLECTIONS', 'FRAME YOUR', 'STORY.', 'From bold typography to calm minimal prints, explore collections made to fit the way you live.', 'EXPLORE COLLECTIONS', '/collections', 'MADE TO BE SEEN', '/Home-page/hero-slide-2.jpg', 'CURATED COLLECTIONS, METAL POSTERS, DESK PADS, SIGNED JERSEY FRAMES, FREE PAN-INDIA SHIPPING', 1, 2),
+        ('Matchday & Motorsport Fest', 'LIMITED SEASONAL EVENT', 'MATCHDAY', 'LEGENDS DROP.', 'Celebrate iconic football, cricket, and Formula 1 moments with limited-edition metallic wall art and signed jersey frames.', 'SHOP SPORTS DROP', '/shop?collection=Football', 'EVENT SPECIAL', '/Home-page/hero-slide-3.jpg', 'MATCHDAY DROP, FOOTBALL & CRICKET, F1 TELEMETRY, 3-PIECE BUNDLE SAVINGS, LIMITED EDITION', 0, 3)`,
+      ]);
+    }
+    homeEventsReady = true;
+  })().finally(() => {
+    homeEventsInitPromise = null;
+  });
+
+  return homeEventsInitPromise;
 }
 
 export async function getHomeEventsFromDb(
@@ -845,11 +765,73 @@ export async function ensureMediaColumns(): Promise<void> {
     await runInAppDatabase([
       "ALTER TABLE categories ADD COLUMN IF NOT EXISTS default_background TEXT",
       "ALTER TABLE products ADD COLUMN IF NOT EXISTS background_image TEXT",
+      "ALTER TABLE products ADD COLUMN IF NOT EXISTS collection_name VARCHAR(160) DEFAULT ''",
+      "ALTER TABLE products ADD COLUMN IF NOT EXISTS old_price DECIMAL(10,2) NOT NULL DEFAULT 0",
+      "ALTER TABLE products ADD COLUMN IF NOT EXISTS badge VARCHAR(60) DEFAULT ''",
+      "ALTER TABLE products ADD COLUMN IF NOT EXISTS rating DECIMAL(3,1) NOT NULL DEFAULT 4.8",
+      "ALTER TABLE products ADD COLUMN IF NOT EXISTS reviews_count INT NOT NULL DEFAULT 0",
+      "ALTER TABLE products ADD COLUMN IF NOT EXISTS description TEXT",
     ]);
   } catch {
     /* ignore if columns already exist on older MySQL dialects */
   }
   mediaColumnsReady = true;
+}
+
+export async function getStorefrontDataFromDb() {
+  await ensureSeededDatabase();
+  await ensureMediaColumns();
+
+  const [productsRes, categoriesRes, collectionsRes] = await runInAppDatabase([
+    "SELECT id, name, sku, category, collection_name, price, old_price, stock, badge, rating, reviews_count, description, image, background_image FROM products WHERE status = 'Active' ORDER BY id DESC",
+    "SELECT id, name, slug, description, image, default_background FROM categories WHERE status = 'Active' ORDER BY id ASC",
+    "SELECT id, name, slug, description, image, featured FROM collections WHERE status = 'Active' ORDER BY id ASC",
+  ]);
+
+  const products = (productsRes?.rows ?? []).map((r) => {
+    const price = Number(r.price ?? 0);
+    const oldPrice = Number(r.old_price ?? 0) || Math.round(price * 1.35);
+    return {
+      id: Number(r.id),
+      name: r.name ?? "",
+      sku: r.sku ?? "",
+      category: r.category ?? "Metal Posters",
+      collection: r.collection_name || "Featured",
+      price,
+      oldPrice,
+      stock: Number(r.stock ?? 0),
+      badge: r.badge ?? "",
+      rating: Number(r.rating ?? 4.8) || 4.8,
+      reviews: Number(r.reviews_count ?? 0),
+      description: r.description ?? "",
+      image: r.image ?? "",
+      backgroundImage: r.background_image ?? "",
+    };
+  });
+
+  const categories = (categoriesRes?.rows ?? []).map((r) => {
+    const name = r.name ?? "";
+    return {
+      id: Number(r.id),
+      name,
+      slug: r.slug ?? "",
+      description: r.description ?? "",
+      image: r.image ?? "",
+      defaultBackground:
+        r.default_background || DEFAULT_CATEGORY_BACKGROUNDS[name] || "",
+    };
+  });
+
+  const collections = (collectionsRes?.rows ?? []).map((r) => ({
+    id: Number(r.id),
+    name: r.name ?? "",
+    slug: r.slug ?? "",
+    description: r.description ?? "",
+    image: r.image ?? "",
+    featured: Number(r.featured ?? 0) === 1,
+  }));
+
+  return { products, categories, collections };
 }
 
 export async function getCategoryBackgroundsFromDb(): Promise<

@@ -10,6 +10,7 @@ import {
   toggleStoreWishlist,
   useStoreWishlist,
 } from "@/lib/store";
+import { useStorefrontData } from "@/lib/useStorefrontData";
 
 /* Fonts: Montserrat for headings, Inter for body/UI */
 const montserrat = Montserrat({
@@ -26,66 +27,13 @@ const inter = Inter({
   display: "swap",
 });
 
-const products = [
-  {
-    id: 1,
-    name: "Football Legends Metal Poster (A3)",
-    category: "METAL POSTERS",
-    price: 699,
-    oldPrice: 999,
-    rating: 4.9,
-    reviews: 142,
-    discount: "30% OFF",
-    image:
-      "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=700&q=85",
-    badge: "BESTSELLER",
-  },
-  {
-    id: 2,
-    name: "F1 Racing Telemetry XXL Desk Pad",
-    category: "DESK PAD",
-    price: 899,
-    oldPrice: 1299,
-    rating: 4.8,
-    reviews: 98,
-    discount: "31% OFF",
-    image:
-      "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=700&q=85",
-    badge: "NEW",
-  },
-  {
-    id: 3,
-    name: "Autographed Football Signed Jersey Frame",
-    category: "SIGNED JERSEY FRAME",
-    price: 1499,
-    oldPrice: 1999,
-    rating: 4.9,
-    reviews: 164,
-    discount: "25% OFF",
-    image: "/products/signed-jersey-frame.jpg",
-    badge: "POPULAR",
-  },
-  {
-    id: 4,
-    name: "Anime Shonen Neon Metal Poster (A2)",
-    category: "METAL POSTERS",
-    price: 999,
-    oldPrice: 1399,
-    rating: 4.9,
-    reviews: 136,
-    discount: "29% OFF",
-    image:
-      "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=700&q=85",
-    badge: "NEW",
-  },
-];
-
 const filters = ["ALL", "NEW", "BESTSELLER", "POPULAR"];
 const head = `${montserrat.className} font-[family-name:var(--font-montserrat)]`;
 const focus =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#78D94F]";
 
 export default function ProductSection() {
+  const { products, loading } = useStorefrontData();
   const [filter, setFilter] = useState("ALL");
   const wishlist = useStoreWishlist();
   const [added, setAdded] = useState<number | null>(null);
@@ -129,7 +77,12 @@ export default function ProductSection() {
     timer.current = setTimeout(() => setAdded(null), 1600);
   };
 
-  const list = products.filter((p) => filter === "ALL" || p.badge === filter);
+  const list = products
+    .filter(
+      (p) =>
+        filter === "ALL" || p.badge.toUpperCase() === filter
+    )
+    .slice(0, 8);
 
   return (
     <section
@@ -198,6 +151,10 @@ export default function ProductSection() {
           {list.map((p, i) => {
             const liked = wishlist.includes(p.id);
             const isAdded = added === p.id;
+            const discountPct =
+              p.oldPrice > p.price
+                ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100)
+                : 0;
             return (
               <article
                 key={p.id}
@@ -215,16 +172,21 @@ export default function ProductSection() {
                       src={p.image}
                       alt={p.name}
                       category={p.category}
+                      backgroundUrl={p.backgroundImage}
                     />
                   </Link>
 
-                  <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-full bg-[#78D94F] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.1em] text-[#17171B] shadow-sm sm:left-3.5 sm:top-3.5 sm:px-3 sm:text-[10px]">
-                    {p.badge}
-                  </span>
+                  {p.badge && (
+                    <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-full bg-[#78D94F] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.1em] text-[#17171B] shadow-sm sm:left-3.5 sm:top-3.5 sm:px-3 sm:text-[10px]">
+                      {p.badge}
+                    </span>
+                  )}
 
-                  <span className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-full bg-[#17171B]/80 px-2.5 py-0.5 text-[10px] font-medium tracking-wide text-white backdrop-blur-sm sm:bottom-3.5 sm:left-3.5">
-                    {p.discount}
-                  </span>
+                  {discountPct > 0 && (
+                    <span className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-full bg-[#17171B]/80 px-2.5 py-0.5 text-[10px] font-medium tracking-wide text-white backdrop-blur-sm sm:bottom-3.5 sm:left-3.5">
+                      {discountPct}% OFF
+                    </span>
+                  )}
 
                   {/* Wishlist */}
                   <button
@@ -312,9 +274,9 @@ export default function ProductSection() {
           })}
         </div>
 
-        {list.length === 0 && (
+        {!loading && list.length === 0 && (
           <p className="py-12 text-center text-sm text-gray-500">
-            No products in this filter yet.
+            No products available in this filter yet.
           </p>
         )}
       </div>

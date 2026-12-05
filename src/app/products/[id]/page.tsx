@@ -8,6 +8,8 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Heart,
   Layers,
   PackageCheck,
@@ -21,11 +23,13 @@ import {
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import LoadingImage from "@/components/LoadingImage";
+import ProductMockup from "@/components/ProductMockup";
 import {
   addToStoreCart,
   toggleStoreWishlist,
   useStoreWishlist,
 } from "@/lib/store";
+import { useStorefrontData } from "@/lib/useStorefrontData";
 
 /* Fonts: Montserrat for headings, Inter for body/UI */
 const montserrat = Montserrat({
@@ -57,6 +61,7 @@ type ProductItem = {
   rating: number;
   reviews: number;
   image: string;
+  backgroundImage?: string;
   gallery?: string[];
   description: string;
   sku: string;
@@ -66,400 +71,6 @@ type ProductItem = {
   availability: string;
   badge: string;
 };
-
-const products: ProductItem[] = [
-  {
-    id: "1",
-    name: "Football Stadium Legends Metal Poster (A3)",
-    category: "Metal Posters",
-    collection: "Football",
-    price: 699,
-    oldPrice: 999,
-    rating: 4.9,
-    reviews: 142,
-    image:
-      "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=1000&q=85",
-    gallery: [
-      "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=1000&q=85",
-      "/products/signed-jersey-frame.jpg",
-      "https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=1000&q=85",
-    ],
-    description:
-      "Celebrate iconic matchday nights with this HD brushed-aluminum Football Stadium Legends metal poster. Infused with fade-resistant archival inks and a tool-free magnetic wall mount for effortless installation.",
-    sku: "EP-MP-FB01",
-    material: "1.15mm Aircraft-Grade Aluminum Sheet",
-    finish: "HD Satin Metallic & UV Protective Coating",
-    dimensions: "A4 (8.3×11.7 in) / A3 (11.7×16.5 in) / A2 (16.5×23.4 in)",
-    availability: "In Stock",
-    badge: "BESTSELLER",
-  },
-  {
-    id: "2",
-    name: "F1 Circuit Telemetry XXL Desk Pad",
-    category: "Desk Pad",
-    collection: "Cars, Bike & F1",
-    price: 899,
-    oldPrice: 1299,
-    rating: 4.8,
-    reviews: 98,
-    image:
-      "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=1000&q=85",
-    gallery: [
-      "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=1000&q=85",
-      "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=1000&q=85",
-      "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1000&q=85",
-    ],
-    description:
-      "Engineered for precision gaming and high-performance workspaces, this F1 Circuit Telemetry XXL Desk Pad features a high-density micro-weave surface, anti-fray 360° stitched edges, and a non-slip natural rubber base.",
-    sku: "EP-DP-F102",
-    material: "High-Density Micro-Weave Cloth & Natural Rubber Base",
-    finish: "Water-Resistant Smooth Glide Surface",
-    dimensions: "900mm × 400mm × 4mm (XXL Extended)",
-    availability: "In Stock",
-    badge: "NEW",
-  },
-  {
-    id: "3",
-    name: "Autographed Football Signed Jersey Frame",
-    category: "Signed Jersey Frame",
-    collection: "Football",
-    price: 1499,
-    oldPrice: 1999,
-    rating: 4.9,
-    reviews: 164,
-    image: "/products/signed-jersey-frame.jpg",
-    gallery: [
-      "/products/signed-jersey-frame.jpg",
-      "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=1000&q=85",
-      "https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=1000&q=85",
-    ],
-    description:
-      "Museum-grade shadowbox display showcasing a tribute autographed football jersey with double-matting, laser-engraved championship plaque, and shatterproof UV-filtering acrylic glass.",
-    sku: "EP-JF-FB03",
-    material: "Solid Matte Black Hardwood & UV-Protected Acrylic",
-    finish: "Gallery Shadowbox Display with Velvet Backing",
-    dimensions: "32 in × 24 in × 1.5 in (Full Collector Size)",
-    availability: "In Stock",
-    badge: "POPULAR",
-  },
-  {
-    id: "4",
-    name: "Marvel & DC Superhero Metal Poster (A2)",
-    category: "Metal Posters",
-    collection: "Movie, Series & Characters (DC, Marvel)",
-    price: 999,
-    oldPrice: 1399,
-    rating: 4.8,
-    reviews: 112,
-    image:
-      "https://images.unsplash.com/photo-1635805737707-575885ab0820?w=1000&q=85",
-    gallery: [
-      "https://images.unsplash.com/photo-1635805737707-575885ab0820?w=1000&q=85",
-      "https://images.unsplash.com/photo-1612036782180-6f0b6cd846fe?w=1000&q=85",
-      "https://images.unsplash.com/photo-1608889175123-8ee362201f81?w=1000&q=85",
-    ],
-    description:
-      "Command your wall with cinematic Marvel & DC superhero artwork printed on high-luminance aluminum metal. Deep blacks and electric highlights pop off the surface with zero glare.",
-    sku: "EP-MP-MD04",
-    material: "1.15mm Aircraft-Grade Aluminum Sheet",
-    finish: "High-Contrast Gloss Metallic Finish",
-    dimensions: "A4 (8.3×11.7 in) / A3 (11.7×16.5 in) / A2 (16.5×23.4 in)",
-    availability: "In Stock",
-    badge: "TRENDING",
-  },
-  {
-    id: "5",
-    name: "Anime Shonen Neon Metal Poster (A4)",
-    category: "Metal Posters",
-    collection: "Anime",
-    price: 499,
-    oldPrice: 799,
-    rating: 4.9,
-    reviews: 136,
-    image:
-      "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=1000&q=85",
-    gallery: [
-      "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=1000&q=85",
-      "https://images.unsplash.com/photo-1563089145-599997674d42?w=1000&q=85",
-      "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=1000&q=85",
-    ],
-    description:
-      "Bring electric shonen energy to your battle station or bedroom with this razor-sharp Anime Neon metal poster. Comes complete with peel-and-stick magnetic mounting — zero nails or drilling required.",
-    sku: "EP-MP-AN05",
-    material: "1.15mm Aircraft-Grade Aluminum Sheet",
-    finish: "Vibrant Neon-Infused Sublimation Coat",
-    dimensions: "A4 (8.3×11.7 in) / A3 (11.7×16.5 in) / A2 (16.5×23.4 in)",
-    availability: "In Stock",
-    badge: "BESTSELLER",
-  },
-  {
-    id: "6",
-    name: "Pro Gaming & Characters Micro-Weave Desk Pad",
-    category: "Desk Pad",
-    collection: "Games and Characters",
-    price: 949,
-    oldPrice: 1349,
-    rating: 4.8,
-    reviews: 108,
-    image:
-      "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1000&q=85",
-    gallery: [
-      "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1000&q=85",
-      "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1000&q=85",
-      "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=1000&q=85",
-    ],
-    description:
-      "Designed for competitive esports and immersive gaming setups, this extra-wide desk pad delivers pixel-accurate mouse tracking, plush 4mm wrist cushioning, and vibrant character artwork.",
-    sku: "EP-DP-GC06",
-    material: "Pro-Grade Micro-Textured Cloth & Anti-Slip Rubber",
-    finish: "Spill-Repellent Matte Coating with Stitched Seam",
-    dimensions: "900mm × 400mm × 4mm (XXL Extended)",
-    availability: "In Stock",
-    badge: "NEW",
-  },
-  {
-    id: "7",
-    name: "World Cricket Icon Signed Jersey Frame",
-    category: "Signed Jersey Frame",
-    collection: "Cricket",
-    price: 1499,
-    oldPrice: 2199,
-    rating: 4.9,
-    reviews: 84,
-    image:
-      "https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=1000&q=85",
-    gallery: [
-      "https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=1000&q=85",
-      "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=1000&q=85",
-      "/products/signed-jersey-frame.jpg",
-    ],
-    description:
-      "A centerpiece collector display for true cricket fans. Features a tribute signed championship jersey mounted inside a deep hardwood frame with archival mat boards and commemorative stats.",
-    sku: "EP-JF-CR07",
-    material: "Solid Hardwood Frame & Archival Acid-Free Matting",
-    finish: "Crystal-Clear UV-Blocking Acrylic Front",
-    dimensions: "32 in × 24 in × 1.5 in (Full Collector Size)",
-    availability: "In Stock",
-    badge: "POPULAR",
-  },
-  {
-    id: "8",
-    name: "Gym & Motivation Mindset Metal Poster (A3)",
-    category: "Metal Posters",
-    collection: "Gym and Motivation",
-    price: 649,
-    oldPrice: 949,
-    rating: 4.8,
-    reviews: 93,
-    image:
-      "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1000&q=85",
-    gallery: [
-      "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1000&q=85",
-      "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1000&q=85",
-      "https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?w=1000&q=85",
-    ],
-    description:
-      "Fuel discipline and daily grit in your home gym or office with bold, high-contrast typography and athletic imagery forged onto durable aluminum metal.",
-    sku: "EP-MP-GM08",
-    material: "1.15mm Aircraft-Grade Aluminum Sheet",
-    finish: "Sweat-Proof & Moisture-Resistant Matte Metallic",
-    dimensions: "A4 (8.3×11.7 in) / A3 (11.7×16.5 in) / A2 (16.5×23.4 in)",
-    availability: "In Stock",
-    badge: "SALE",
-  },
-  {
-    id: "9",
-    name: "Lady Boss Executive Statement Metal Poster (A3)",
-    category: "Metal Posters",
-    collection: "Lady Boss",
-    price: 699,
-    oldPrice: 999,
-    rating: 4.9,
-    reviews: 78,
-    image:
-      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=1000&q=85",
-    gallery: [
-      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=1000&q=85",
-      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1000&q=85",
-    ],
-    description:
-      "Designed for founders, leaders, and modern studios — this Lady Boss statement metal poster pairs editorial aesthetics with sleek brushed aluminum durability.",
-    sku: "EP-MP-LB09",
-    material: "1.15mm Aircraft-Grade Aluminum Sheet",
-    finish: "Satin Editorial Metallic Finish",
-    dimensions: "A4 (8.3×11.7 in) / A3 (11.7×16.5 in) / A2 (16.5×23.4 in)",
-    availability: "In Stock",
-    badge: "NEW",
-  },
-  {
-    id: "10",
-    name: "Championship Cricket Victory Metal Poster (A2)",
-    category: "Metal Posters",
-    collection: "Cricket",
-    price: 899,
-    oldPrice: 1299,
-    rating: 4.8,
-    reviews: 65,
-    image:
-      "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=1000&q=85",
-    gallery: [
-      "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=1000&q=85",
-      "https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=1000&q=85",
-    ],
-    description:
-      "Relive unforgettable stadium roars and championship victories with this large-format A2 cricket metal poster crafted with ultra-vivid thermal sublimation.",
-    sku: "EP-MP-CR10",
-    material: "1.15mm Aircraft-Grade Aluminum Sheet",
-    finish: "HD Gloss Metallic Finish",
-    dimensions: "A4 (8.3×11.7 in) / A3 (11.7×16.5 in) / A2 (16.5×23.4 in)",
-    availability: "In Stock",
-    badge: "TRENDING",
-  },
-  {
-    id: "11",
-    name: "Superhero Multiverse Gaming Desk Pad",
-    category: "Desk Pad",
-    collection: "Movie, Series & Characters (DC, Marvel)",
-    price: 899,
-    oldPrice: 1249,
-    rating: 4.7,
-    reviews: 59,
-    image:
-      "https://images.unsplash.com/photo-1612036782180-6f0b6cd846fe?w=1000&q=85",
-    gallery: [
-      "https://images.unsplash.com/photo-1612036782180-6f0b6cd846fe?w=1000&q=85",
-      "https://images.unsplash.com/photo-1635805737707-575885ab0820?w=1000&q=85",
-    ],
-    description:
-      "Transform your desk setup with iconic DC & Marvel multiverse artwork across an expansive 900×400mm micro-weave gaming surface.",
-    sku: "EP-DP-MD11",
-    material: "High-Density Micro-Weave Cloth & Rubber Base",
-    finish: "Anti-Fray Stitched Edges & Water-Resistant Coat",
-    dimensions: "900mm × 400mm × 4mm (XXL Extended)",
-    availability: "In Stock",
-    badge: "FEATURED",
-  },
-  {
-    id: "12",
-    name: "Anime Cyberpunk Wide Desk Pad",
-    category: "Desk Pad",
-    collection: "Anime",
-    price: 849,
-    oldPrice: 1199,
-    rating: 4.9,
-    reviews: 118,
-    image:
-      "https://images.unsplash.com/photo-1563089145-599997674d42?w=1000&q=85",
-    gallery: [
-      "https://images.unsplash.com/photo-1563089145-599997674d42?w=1000&q=85",
-      "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=1000&q=85",
-    ],
-    description:
-      "Pair your mechanical keyboard and gaming mouse with neon cyberpunk anime artistry on a silky-smooth, zero-drag desk mat.",
-    sku: "EP-DP-AN12",
-    material: "Micro-Textured Speed Cloth & Non-Slip Rubber",
-    finish: "Vibrant Sublimation Print with Overlock Stitching",
-    dimensions: "900mm × 400mm × 4mm (XXL Extended)",
-    availability: "In Stock",
-    badge: "POPULAR",
-  },
-  {
-    id: "13",
-    name: "Supercar GT Carbon Metal Poster (A2)",
-    category: "Metal Posters",
-    collection: "Cars, Bike & F1",
-    price: 949,
-    oldPrice: 1349,
-    rating: 4.9,
-    reviews: 104,
-    image:
-      "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=1000&q=85",
-    gallery: [
-      "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=1000&q=85",
-      "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=1000&q=85",
-    ],
-    description:
-      "Precision automotive photography infused directly onto brushed metal. Captures every aerodynamic curve and carbon-fiber detail with metallic sheen.",
-    sku: "EP-MP-CF13",
-    material: "1.15mm Aircraft-Grade Aluminum Sheet",
-    finish: "Automotive Gloss Metallic Finish",
-    dimensions: "A4 (8.3×11.7 in) / A3 (11.7×16.5 in) / A2 (16.5×23.4 in)",
-    availability: "In Stock",
-    badge: "BESTSELLER",
-  },
-  {
-    id: "14",
-    name: "Next-Gen Open World Character Metal Poster (A3)",
-    category: "Metal Posters",
-    collection: "Games and Characters",
-    price: 699,
-    oldPrice: 999,
-    rating: 4.8,
-    reviews: 87,
-    image:
-      "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1000&q=85",
-    gallery: [
-      "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=1000&q=85",
-      "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1000&q=85",
-    ],
-    description:
-      "Level up your gaming room walls with iconic open-world character artwork rendered in high-definition metallic color.",
-    sku: "EP-MP-GC14",
-    material: "1.15mm Aircraft-Grade Aluminum Sheet",
-    finish: "HD Satin Metallic Finish",
-    dimensions: "A4 (8.3×11.7 in) / A3 (11.7×16.5 in) / A2 (16.5×23.4 in)",
-    availability: "In Stock",
-    badge: "NEW",
-  },
-  {
-    id: "15",
-    name: "Lady Boss Workspace Edition Desk Pad",
-    category: "Desk Pad",
-    collection: "Lady Boss",
-    price: 849,
-    oldPrice: 1199,
-    rating: 4.8,
-    reviews: 62,
-    image:
-      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1000&q=85",
-    gallery: [
-      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1000&q=85",
-      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=1000&q=85",
-    ],
-    description:
-      "Elevate your executive desk setup with a refined, spill-proof desk pad engineered for effortless daily productivity and modern style.",
-    sku: "EP-DP-LB15",
-    material: "Premium Micro-Weave Surface & Non-Slip Rubber Base",
-    finish: "Matte Smooth-Touch Finish with Stitched Edges",
-    dimensions: "900mm × 400mm × 4mm (XXL Extended)",
-    availability: "In Stock",
-    badge: "POPULAR",
-  },
-  {
-    id: "16",
-    name: "Relentless Hustle Gym Metal Poster (A2)",
-    category: "Metal Posters",
-    collection: "Gym and Motivation",
-    price: 899,
-    oldPrice: 1299,
-    rating: 4.9,
-    reviews: 115,
-    image:
-      "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1000&q=85",
-    gallery: [
-      "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1000&q=85",
-      "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1000&q=85",
-    ],
-    description:
-      "Built for relentless training environments. Heavy-duty aluminum metal poster that resists humidity and inspires peak performance every rep.",
-    sku: "EP-MP-GM16",
-    material: "1.15mm Aircraft-Grade Aluminum Sheet",
-    finish: "High-Contrast Matte Metallic Finish",
-    dimensions: "A4 (8.3×11.7 in) / A3 (11.7×16.5 in) / A2 (16.5×23.4 in)",
-    availability: "In Stock",
-    badge: "BESTSELLER",
-  },
-];
 
 const METAL_SIZES = ["A4 (8.3 × 11.7 in)", "A3 (11.7 × 16.5 in)", "A2 (16.5 × 23.4 in)"];
 
@@ -475,23 +86,75 @@ function toSlug(value: string) {
 }
 
 function ProductDetailsContent() {
+  const { products: dbProducts, loading } = useStorefrontData();
   const params = useParams<{ id: string }>();
   const rawId = decodeURIComponent(params.id || "");
   const normalizedSlug = toSlug(rawId);
-  const product =
-    products.find(
-      (item) =>
-        item.id === rawId ||
-        toSlug(item.name) === normalizedSlug ||
-        toSlug(item.sku) === normalizedSlug
-    ) || products[0];
+
+  const liveProductItems: ProductItem[] = dbProducts.map((item) => {
+    const isMetal = item.category.toLowerCase().includes("metal");
+    const isDesk = item.category.toLowerCase().includes("desk");
+    return {
+      id: String(item.id),
+      name: item.name,
+      category: item.category,
+      collection: item.collection || "Featured",
+      price: item.price,
+      oldPrice: item.oldPrice,
+      rating: item.rating,
+      reviews: item.reviews,
+      image: item.image,
+      backgroundImage: item.backgroundImage,
+      description:
+        item.description ||
+        `Crafted in our studio for statement spaces. Premium ${item.category.toLowerCase()} designed for crisp detail and lasting durability.`,
+      sku: item.sku,
+      material: isMetal
+        ? "1.15mm Aircraft-Grade Aluminum Sheet"
+        : isDesk
+          ? "High-Density Micro-Weave Fabric & Natural Rubber"
+          : "Solid Teakwood Shadow-Box & UV Acrylic",
+      finish: isMetal
+        ? "HD Glossy / Matte Sublimation Finish"
+        : isDesk
+          ? "Anti-Fray Stitched Edges"
+          : "Museum-Grade Matte Gallery Frame",
+      dimensions: isMetal
+        ? "A4 (8.3×11.7 in) / A3 (11.7×16.5 in) / A2 (16.5×23.4 in)"
+        : isDesk
+          ? "XXL 900 × 400 × 4 mm"
+          : "32 × 40 × 2.5 in",
+      availability: item.stock > 0 ? "In Stock" : "Out of Stock",
+      badge: item.badge || "",
+    };
+  });
+
+  const activeCatalog = liveProductItems;
+  const product = activeCatalog.find(
+    (item) =>
+      item.id === rawId ||
+      toSlug(item.name) === normalizedSlug ||
+      toSlug(item.sku) === normalizedSlug
+  );
   const wishlist = useStoreWishlist();
 
   const [quantity, setQuantity] = useState(1);
   const [selectedSize, setSelectedSize] = useState(METAL_SIZES[1]);
-  const [selectedImage, setSelectedImage] = useState("");
+  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [justAdded, setJustAdded] = useState(false);
   const [relatedAddedId, setRelatedAddedId] = useState<string | null>(null);
+
+  if (loading) {
+    return (
+      <>
+        <Header />
+        <main className="min-h-[60vh] bg-[#F7F8F5] px-4 py-20 text-center text-sm text-gray-500">
+          Loading product details...
+        </main>
+        <Footer />
+      </>
+    );
+  }
 
   if (!product) {
     return (
@@ -527,24 +190,79 @@ function ProductDetailsContent() {
   const numericId = Number(product.id);
   const isWishlisted = wishlist.includes(numericId);
   const isMetalPoster = product.category.toLowerCase().includes("metal poster");
+  const isDeskPad = product.category.toLowerCase().includes("desk");
 
   const discount = Math.round(
     ((product.oldPrice - product.price) / product.oldPrice) * 100
   );
 
-  const galleryImages =
-    product.gallery && product.gallery.length > 0
-      ? product.gallery
+  const galleryViews: Array<{
+    label: string;
+    isWallMockup: boolean;
+    backgroundUrl: string;
+    backgroundClassName?: string;
+  }> = isDeskPad
+      ? [
+        {
+          label: "Product Artwork",
+          isWallMockup: false,
+          backgroundUrl: "",
+        },
+        {
+          label: "Walnut Desk",
+          isWallMockup: true,
+          backgroundUrl:
+            product.backgroundImage || "/backgrounds/desk-pad-studio-bg.jpg",
+        },
+        {
+          label: "Dark Carbon Desk",
+          isWallMockup: true,
+          backgroundUrl: "/backgrounds/desk-pad-studio-bg.jpg",
+          backgroundClassName: "grayscale contrast-[1.18] brightness-[0.62]",
+        },
+        {
+          label: "Light Oak Desk",
+          isWallMockup: true,
+          backgroundUrl: "/backgrounds/desk-pad-studio-bg.jpg",
+          backgroundClassName: "brightness-[1.18] saturate-[0.72] contrast-[0.95]",
+        },
+      ]
       : [
-          product.image,
-          product.image.replace("w=1000", "w=900"),
-          product.image.replace("w=1000", "w=800"),
-        ];
+        {
+          label: "Product Artwork",
+          isWallMockup: false,
+          backgroundUrl: "",
+        },
+        {
+          label: "Studio Wall",
+          isWallMockup: true,
+          backgroundUrl:
+            product.backgroundImage ||
+            (product.category.toLowerCase().includes("jersey")
+              ? "/backgrounds/jersey-frame-wall-bg.jpg"
+              : "/backgrounds/metal-posters-wide-wall.jpg"),
+        },
+        {
+          label: "Museum Gallery",
+          isWallMockup: true,
+          backgroundUrl: "/backgrounds/jersey-frame-wall-bg.jpg",
+        },
+        {
+          label: "Gallery Loft",
+          isWallMockup: true,
+          backgroundUrl: "/backgrounds/minimal-gallery-loft.jpg",
+        },
+      ];
 
-  const activeImage =
-    selectedImage && galleryImages.includes(selectedImage)
-      ? selectedImage
-      : galleryImages[0];
+  const safeSlideIndex = activeSlideIndex % galleryViews.length;
+  const activeView = galleryViews[safeSlideIndex];
+  const posterScaleClass = !isMetalPoster
+    ? "scale-100"
+    : selectedSize.startsWith("A4")
+      ? "scale-[0.82]"
+      : selectedSize.startsWith("A2")
+        ? "scale-[1.05]"
+        : "scale-[0.93]";
 
   const handleAddToCart = () => {
     addToStoreCart(
@@ -562,7 +280,7 @@ function ProductDetailsContent() {
     setTimeout(() => setJustAdded(false), 2400);
   };
 
-  const relatedProducts = products
+  const relatedProducts = activeCatalog
     .filter(
       (item) =>
         item.id !== product.id &&
@@ -639,11 +357,10 @@ function ProductDetailsContent() {
                     aria-label={
                       isWishlisted ? "Remove from wishlist" : "Add to wishlist"
                     }
-                    className={`absolute right-3.5 top-3.5 z-10 grid h-10 w-10 cursor-pointer place-items-center rounded-full border transition duration-300 sm:right-5 sm:top-5 sm:h-11 sm:w-11 ${
-                      isWishlisted
+                    className={`absolute right-3.5 top-3.5 z-10 grid h-10 w-10 cursor-pointer place-items-center rounded-full border transition duration-300 sm:right-5 sm:top-5 sm:h-11 sm:w-11 ${isWishlisted
                         ? "border-[#17171B] bg-[#17171B] text-[#78D94F]"
                         : "border-gray-200 bg-white/90 text-[#17171B] backdrop-blur-md hover:bg-[#17171B] hover:text-white"
-                    } ${focus}`}
+                      } ${focus}`}
                   >
                     <Heart
                       className="h-4 w-4 sm:h-5 sm:w-5"
@@ -651,35 +368,88 @@ function ProductDetailsContent() {
                     />
                   </button>
 
-                  <LoadingImage
-                    src={activeImage}
-                    alt={product.name}
-                    priority
-                    className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
-                  />
+                  {activeView.isWallMockup ? (
+                    <ProductMockup
+                      src={product.image}
+                      alt={product.name}
+                      category={product.category}
+                      backgroundUrl={activeView.backgroundUrl}
+                      backgroundClassName={activeView.backgroundClassName}
+                      posterScaleClass={posterScaleClass}
+                    />
+                  ) : (
+                    <LoadingImage
+                      src={product.image}
+                      alt={product.name}
+                      priority
+                      className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
+                    />
+                  )}
+
+                  {/* Active View Label */}
+                  <span className="pointer-events-none absolute bottom-3 left-3.5 z-10 rounded-full bg-[#17171B]/75 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-white backdrop-blur-md sm:bottom-4 sm:left-4">
+                    {activeView.label}
+                  </span>
+
+                  {/* Gallery Prev / Next Arrows */}
+                  <button
+                    type="button"
+                    aria-label="Previous wall view"
+                    onClick={() =>
+                      setActiveSlideIndex(
+                        (prev) =>
+                          (prev - 1 + galleryViews.length) % galleryViews.length
+                      )
+                    }
+                    className={`absolute left-3 top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-gray-200/80 bg-white/90 text-[#17171B] shadow-md backdrop-blur-md transition hover:scale-105 hover:bg-white sm:left-4 sm:h-10 sm:w-10 ${focus}`}
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-label="Next wall view"
+                    onClick={() =>
+                      setActiveSlideIndex(
+                        (prev) => (prev + 1) % galleryViews.length
+                      )
+                    }
+                    className={`absolute right-3 top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-gray-200/80 bg-white/90 text-[#17171B] shadow-md backdrop-blur-md transition hover:scale-105 hover:bg-white sm:right-4 sm:h-10 sm:w-10 ${focus}`}
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
                 </div>
 
-                {/* Thumbnails */}
-                <div className="mt-2.5 grid grid-cols-3 gap-2.5 sm:mt-3 sm:gap-3">
-                  {galleryImages.map((image, index) => {
-                    const isActive = activeImage === image;
+                {/* Thumbnails: Normal Image + 3 Wall Background Views */}
+                <div className="mt-2.5 grid grid-cols-4 gap-2 sm:mt-3 sm:gap-2.5">
+                  {galleryViews.map((view, index) => {
+                    const isActive = safeSlideIndex === index;
                     return (
                       <button
-                        key={`${image}-${index}`}
+                        key={view.label}
                         type="button"
-                        onClick={() => setSelectedImage(image)}
-                        aria-label={`View product image ${index + 1}`}
-                        className={`relative aspect-[4/2.8] cursor-pointer overflow-hidden rounded-xl border-2 bg-white transition duration-300 sm:rounded-2xl lg:aspect-auto lg:h-[74px] ${
-                          isActive
+                        onClick={() => setActiveSlideIndex(index)}
+                        aria-label={`View ${view.label}`}
+                        className={`relative aspect-[4/3] cursor-pointer overflow-hidden rounded-xl border-2 bg-white transition duration-300 sm:rounded-2xl lg:aspect-auto lg:h-[70px] ${isActive
                             ? "border-[#78D94F] ring-2 ring-[#78D94F]/30"
-                            : "border-gray-200/80 opacity-75 hover:border-gray-400 hover:opacity-100"
-                        } ${focus}`}
+                            : "border-gray-200/80 opacity-80 hover:border-gray-400 hover:opacity-100"
+                          } ${focus}`}
                       >
-                        <LoadingImage
-                          src={image}
-                          alt={`${product.name} view ${index + 1}`}
-                          className="h-full w-full object-cover"
-                        />
+                        {view.isWallMockup ? (
+                          <ProductMockup
+                            src={product.image}
+                            alt={`${product.name} — ${view.label}`}
+                            category={product.category}
+                            backgroundUrl={view.backgroundUrl}
+                            backgroundClassName={view.backgroundClassName}
+                          />
+                        ) : (
+                          <LoadingImage
+                            src={product.image}
+                            alt={`${product.name} — ${view.label}`}
+                            className="h-full w-full object-cover"
+                          />
+                        )}
                       </button>
                     );
                   })}
@@ -775,19 +545,17 @@ function ProductDetailsContent() {
                             key={size}
                             type="button"
                             onClick={() => setSelectedSize(size)}
-                            className={`${valueFont} flex cursor-pointer flex-col items-center justify-center rounded-xl border px-2 py-1.5 text-center transition ${
-                              active
+                            className={`${valueFont} flex cursor-pointer flex-col items-center justify-center rounded-xl border px-2 py-1.5 text-center transition ${active
                                 ? "border-[#17171B] bg-[#17171B] text-[#78D94F] shadow-sm"
                                 : "border-gray-200 bg-[#F7F8F5] text-[#17171B] hover:border-[#17171B]"
-                            } ${focus}`}
+                              } ${focus}`}
                           >
                             <span className="text-xs font-semibold sm:text-sm">
                               {shortLabel}
                             </span>
                             <span
-                              className={`text-[10px] font-normal ${
-                                active ? "text-gray-300" : "text-gray-500"
-                              }`}
+                              className={`text-[10px] font-normal ${active ? "text-gray-300" : "text-gray-500"
+                                }`}
                             >
                               ({dims}
                             </span>
@@ -863,11 +631,10 @@ function ProductDetailsContent() {
                   <button
                     type="button"
                     onClick={handleAddToCart}
-                    className={`${head} inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border-0 px-5 text-xs font-semibold uppercase tracking-[0.12em] transition duration-300 ${
-                      justAdded
+                    className={`${head} inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border-0 px-5 text-xs font-semibold uppercase tracking-[0.12em] transition duration-300 ${justAdded
                         ? "bg-[#17171B] text-[#78D94F]"
                         : "bg-[#78D94F] text-[#17171B] hover:-translate-y-0.5 hover:bg-[#17171B] hover:text-white"
-                    } ${focus}`}
+                      } ${focus}`}
                   >
                     {justAdded ? (
                       <>
@@ -900,11 +667,10 @@ function ProductDetailsContent() {
                   <button
                     type="button"
                     onClick={() => toggleStoreWishlist(numericId)}
-                    className={`inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full border px-4 text-xs font-semibold uppercase tracking-[0.1em] transition ${
-                      isWishlisted
+                    className={`inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full border px-4 text-xs font-semibold uppercase tracking-[0.1em] transition ${isWishlisted
                         ? "border-[#17171B] bg-[#17171B] text-[#78D94F]"
                         : "border-gray-200 bg-[#F7F8F5] text-[#17171B] hover:border-[#17171B]"
-                    } ${focus}`}
+                      } ${focus}`}
                   >
                     <Heart
                       className="h-4 w-4"
@@ -1123,20 +889,18 @@ function ProductDetailsContent() {
 
                       <button
                         type="button"
-                        aria-label={`${isLiked ? "Remove" : "Add"} ${item.name} ${
-                          isLiked ? "from" : "to"
-                        } wishlist`}
+                        aria-label={`${isLiked ? "Remove" : "Add"} ${item.name} ${isLiked ? "from" : "to"
+                          } wishlist`}
                         aria-pressed={isLiked}
                         onClick={() => {
                           if (Number.isFinite(numericId)) {
                             toggleStoreWishlist(numericId);
                           }
                         }}
-                        className={`absolute right-2.5 top-2.5 grid h-8 w-8 cursor-pointer place-items-center rounded-full border-0 shadow-sm backdrop-blur-md transition duration-300 hover:scale-110 sm:right-3.5 sm:top-3.5 sm:h-9 sm:w-9 ${focus} ${
-                          isLiked
+                        className={`absolute right-2.5 top-2.5 grid h-8 w-8 cursor-pointer place-items-center rounded-full border-0 shadow-sm backdrop-blur-md transition duration-300 hover:scale-110 sm:right-3.5 sm:top-3.5 sm:h-9 sm:w-9 ${focus} ${isLiked
                             ? "bg-[#78D94F] text-[#17171B]"
                             : "bg-white/90 text-[#17171B]"
-                        }`}
+                          }`}
                       >
                         <Heart
                           className={`h-4 w-4 ${isLiked ? "fill-current" : ""}`}
@@ -1206,11 +970,10 @@ function ProductDetailsContent() {
                             }, 1600);
                           }}
                           aria-label={`Add ${item.name} to cart`}
-                          className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border-0 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] transition-all duration-300 sm:px-3.5 sm:py-2 sm:text-[11px] ${focus} ${
-                            isRelatedAdded
+                          className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border-0 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] transition-all duration-300 sm:px-3.5 sm:py-2 sm:text-[11px] ${focus} ${isRelatedAdded
                               ? "bg-[#78D94F] text-[#17171B]"
                               : "bg-[#17171B] text-white hover:bg-[#78D94F] hover:text-[#17171B]"
-                          }`}
+                            }`}
                         >
                           {isRelatedAdded ? (
                             <>
@@ -1248,11 +1011,10 @@ function ProductDetailsContent() {
         <button
           type="button"
           onClick={handleAddToCart}
-          className={`${head} inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border-0 px-6 text-xs font-extrabold uppercase tracking-[0.14em] transition ${
-            justAdded
+          className={`${head} inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border-0 px-6 text-xs font-extrabold uppercase tracking-[0.14em] transition ${justAdded
               ? "bg-[#17171B] text-[#78D94F]"
               : "bg-[#78D94F] text-[#17171B]"
-          } ${focus}`}
+            } ${focus}`}
         >
           {justAdded ? (
             <>

@@ -13,8 +13,8 @@ import {
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import ProductMockup from "@/components/ProductMockup";
-import { CATALOG_PRODUCTS } from "@/lib/catalog";
+import LoadingImage from "@/components/LoadingImage";
+import { useStorefrontData, type StorefrontProduct } from "@/lib/useStorefrontData";
 import {
   addToStoreCart,
   clearStoreWishlist,
@@ -37,7 +37,7 @@ const inter = Inter({
   display: "swap",
 });
 
-type WishlistProduct = (typeof CATALOG_PRODUCTS)[number];
+type WishlistProduct = StorefrontProduct;
 
 const head = `${montserrat.className} font-[family-name:var(--font-montserrat)]`;
 const focus =
@@ -46,6 +46,7 @@ const revealCls =
   "translate-y-8 opacity-0 transition-all duration-700 motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none data-[in=1]:translate-y-0 data-[in=1]:opacity-100";
 
 export default function WishlistPage() {
+  const { products: liveProducts } = useStorefrontData();
   const wishlistIds = useStoreWishlist();
   const [cartMessage, setCartMessage] = useState("");
   const pageRef = useRef<HTMLElement>(null);
@@ -53,9 +54,9 @@ export default function WishlistPage() {
   const products = useMemo(
     () =>
       wishlistIds
-        .map((id) => CATALOG_PRODUCTS.find((p) => p.id === id))
+        .map((id) => liveProducts.find((p) => p.id === id))
         .filter((p): p is WishlistProduct => Boolean(p)),
-    [wishlistIds]
+    [wishlistIds, liveProducts]
   );
 
   useEffect(() => {
@@ -212,10 +213,10 @@ export default function WishlistPage() {
                         href={`/products/${product.id}`}
                         className="block h-full w-full"
                       >
-                        <ProductMockup
+                        <LoadingImage
                           src={product.image}
                           alt={product.name}
-                          category={product.category}
+                          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                         />
                       </Link>
 

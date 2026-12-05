@@ -7,6 +7,7 @@ import { ArrowRight } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import LoadingImage from "@/components/LoadingImage";
+import { useStorefrontData } from "@/lib/useStorefrontData";
 
 /* Fonts: Montserrat for headings, Inter for body/UI */
 const montserrat = Montserrat({
@@ -23,81 +24,6 @@ const inter = Inter({
   display: "swap",
 });
 
-const collections = [
-  {
-    name: "Football",
-    subtitle: "Iconic stadium moments & legends.",
-    description:
-      "Celebrate the beautiful game with metal posters, signed jersey frames, and desk pads featuring football legends and iconic clubs.",
-    image:
-      "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=1000&q=85",
-    count: "Explore Football Collection",
-  },
-  {
-    name: "Cricket",
-    subtitle: "Championship glory & historic knocks.",
-    description:
-      "Tribute prints, framed jersey displays, and collector artwork dedicated to world cricket icons and unforgettable matches.",
-    image:
-      "https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=1000&q=85",
-    count: "Explore Cricket Collection",
-  },
-  {
-    name: "Movie, Series & Characters (DC, Marvel)",
-    subtitle: "Superheroes, cinema icons & multiverse legends.",
-    description:
-      "Action-packed DC, Marvel, and cult cinema artwork printed on vibrant HD metal posters and wide desk pads.",
-    image:
-      "https://images.unsplash.com/photo-1635805737707-575885ab0820?w=1000&q=85",
-    count: "Explore DC, Marvel & Cinema",
-  },
-  {
-    name: "Anime",
-    subtitle: "Legendary arcs & neon shonen battles.",
-    description:
-      "High-contrast anime metal posters and desk pads inspired by iconic characters, battles, and anime worlds.",
-    image:
-      "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=1000&q=85",
-    count: "Explore Anime Collection",
-  },
-  {
-    name: "Cars, Bike & F1",
-    subtitle: "Supercars, superbikes & F1 telemetry.",
-    description:
-      "High-octane Formula 1 racers, JDM legends, hypercars, and superbikes rendered on metallic wall art and desk pads.",
-    image:
-      "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=1000&q=85",
-    count: "Explore Cars, Bike & F1",
-  },
-  {
-    name: "Games and Characters",
-    subtitle: "30+ designs from next-gen gaming worlds.",
-    description:
-      "30+ signature gaming designs spanning open-world epics, esports classics, and legendary game characters.",
-    image:
-      "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1000&q=85",
-    count: "Explore 30+ Gaming Designs",
-  },
-  {
-    name: "Lady Boss",
-    subtitle: "Fierce ambition, elegance & leadership.",
-    description:
-      "Bold, modern wall art and workspace pieces celebrating women leaders, entrepreneurs, and unstoppable confidence.",
-    image:
-      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=1000&q=85",
-    count: "Explore Lady Boss Collection",
-  },
-  {
-    name: "Gym and Motivation",
-    subtitle: "Discipline, hustle & relentless mindset.",
-    description:
-      "High-impact motivational typography and physique artwork engineered for home gyms, studios, and offices.",
-    image:
-      "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1000&q=85",
-    count: "Explore Gym & Motivation",
-  },
-];
-
 const head = `${montserrat.className} font-[family-name:var(--font-montserrat)]`;
 const focus =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#78D94F]";
@@ -106,6 +32,7 @@ const revealCls =
   "translate-y-8 opacity-0 transition-all duration-700 motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none data-[in=1]:translate-y-0 data-[in=1]:opacity-100";
 
 export default function CollectionsPage() {
+  const { collections } = useStorefrontData();
   const pageRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -234,7 +161,7 @@ export default function CollectionsPage() {
                 <div className="flex flex-1 flex-col justify-between p-3.5 pt-4 sm:p-4 sm:pt-5">
                   <div>
                     <p className="m-0 text-[11px] font-medium uppercase tracking-[0.14em] text-emerald-700">
-                      {collection.subtitle}
+                      Epic Collection
                     </p>
                     <Link
                       href={`/shop?collection=${encodeURIComponent(collection.name)}`}
@@ -256,7 +183,7 @@ export default function CollectionsPage() {
                       href={`/shop?collection=${encodeURIComponent(collection.name)}`}
                       className={`inline-flex items-center gap-2 rounded-full bg-[#F7F8F5] px-4 py-2 text-xs font-semibold text-[#17171B] no-underline transition hover:bg-[#78D94F] ${focus}`}
                     >
-                      {collection.count}
+                      Explore {collection.name}
                       <ArrowRight
                         className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1"
                         aria-hidden="true"

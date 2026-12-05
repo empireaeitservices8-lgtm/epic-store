@@ -141,9 +141,20 @@ export default function AdminSidebar({
         <Link
           href="/admin/settings"
           onClick={onClose}
-          className="flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-gray-500 no-underline transition hover:bg-[#F7F8F5] hover:text-[#17171B]"
+          className={`flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold no-underline transition ${
+            pathname.startsWith("/admin/settings")
+              ? "bg-[#17171B] text-white shadow-sm"
+              : "text-gray-500 hover:bg-[#F7F8F5] hover:text-[#17171B]"
+          }`}
         >
-          <Settings size={18} className="text-gray-400" />
+          <Settings
+            size={18}
+            className={
+              pathname.startsWith("/admin/settings")
+                ? "text-[#78D94F]"
+                : "text-gray-400"
+            }
+          />
           Settings
         </Link>
 

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Inter, Montserrat } from "next/font/google";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import LoadingImage from "@/components/LoadingImage";
+import { useStorefrontData } from "@/lib/useStorefrontData";
 
 /* Fonts: Montserrat for headings, Inter for body/UI */
 const montserrat = Montserrat({
@@ -21,70 +22,12 @@ const inter = Inter({
   display: "swap",
 });
 
-const collections = [
-  {
-    name: "Football",
-    tag: "Sports",
-    subtitle: "Iconic stadium moments, legends, and matchday art.",
-    image:
-      "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=900&q=85",
-  },
-  {
-    name: "Cricket",
-    tag: "Sports",
-    subtitle: "Championship glory, legendary knocks, and stadium roar.",
-    image:
-      "https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=900&q=85",
-  },
-  {
-    name: "Movie, Series & Characters (DC, Marvel)",
-    tag: "Pop Culture",
-    subtitle: "Superheroes, cinema icons, and multiverse legends.",
-    image:
-      "https://images.unsplash.com/photo-1635805737707-575885ab0820?w=900&q=85",
-  },
-  {
-    name: "Anime",
-    tag: "Illustration",
-    subtitle: "Legendary arcs, shonen battles, and neon anime art.",
-    image:
-      "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=900&q=85",
-  },
-  {
-    name: "Cars, Bike & F1",
-    tag: "Motorsport",
-    subtitle: "Supercars, motorsport telemetry, and F1 circuits.",
-    image:
-      "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=900&q=85",
-  },
-  {
-    name: "Games and Characters",
-    tag: "Gaming",
-    subtitle: "30+ signature gaming worlds and iconic protagonists.",
-    image:
-      "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=900&q=85",
-  },
-  {
-    name: "Lady Boss",
-    tag: "Editorial",
-    subtitle: "Fierce ambition, elegance, and empowering statement art.",
-    image:
-      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=900&q=85",
-  },
-  {
-    name: "Gym and Motivation",
-    tag: "Mindset",
-    subtitle: "Discipline, hustle, and relentless mindset.",
-    image:
-      "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=900&q=85",
-  },
-];
-
 const head = `${montserrat.className} font-[family-name:var(--font-montserrat)]`;
 const focus =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#78D94F]";
 
 export default function ExploreCollections() {
+  const { collections } = useStorefrontData();
   const [visible, setVisible] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -150,9 +93,9 @@ export default function ExploreCollections() {
         >
           {collections.map((c, i) => (
             <Link
-              key={c.name}
+              key={c.id}
               href={`/shop?collection=${encodeURIComponent(c.name)}`}
-              aria-label={`${c.name}: ${c.subtitle}`}
+              aria-label={`${c.name}: ${c.description}`}
               style={{ transitionDelay: visible ? `${i * 60}ms` : "0ms" }}
               className={`group relative flex flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-[#17171B] shadow-[0_6px_24px_rgba(23,23,27,0.06)] no-underline transition-all duration-500 hover:-translate-y-1.5 hover:border-[#78D94F]/60 hover:shadow-[0_22px_45px_-14px_rgba(23,23,27,0.22)] sm:rounded-3xl ${focus} ${
                 visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
@@ -185,7 +128,7 @@ export default function ExploreCollections() {
                   </h3>
 
                   <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-gray-300 sm:text-xs">
-                    {c.subtitle}
+                    {c.description}
                   </p>
                 </div>
               </div>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Inter, Montserrat } from "next/font/google";
+import { useStorefrontData } from "@/lib/useStorefrontData";
 
 /* Fonts: Montserrat for headings, Inter for body/UI */
 const montserrat = Montserrat({
@@ -18,35 +19,6 @@ const inter = Inter({
   variable: "--font-inter",
   display: "swap",
 });
-
-const categories = [
-  {
-    name: "Metal Posters",
-    subtitle: "HD glossy & matte aluminium wall posters in A4, A3 & A2",
-    image:
-      "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=900&q=85",
-    href: "/shop?category=metal-posters",
-    number: "01",
-    span: "col-span-2 sm:col-span-1",
-  },
-  {
-    name: "Desk Pad",
-    subtitle: "Premium XXL gaming & workspace micro-weave desk mats",
-    image:
-      "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=900&q=85",
-    href: "/shop?category=desk-pad",
-    number: "02",
-    span: "",
-  },
-  {
-    name: "Signed Jersey Frame",
-    subtitle: "Museum-grade shadow-box frames for autographed jerseys",
-    image: "/products/signed-jersey-frame.jpg",
-    href: "/shop?category=signed-jersey-frame",
-    number: "03",
-    span: "",
-  },
-];
 
 const head = `${montserrat.className} font-[family-name:var(--font-montserrat)]`;
 
@@ -65,6 +37,7 @@ function onCardLeave(e: React.MouseEvent<HTMLAnchorElement>) {
 }
 
 export default function CategorySection() {
+  const { categories } = useStorefrontData();
   const [visible, setVisible] = useState(false);
   const gridRef = useRef<HTMLDivElement>(null);
 
@@ -124,13 +97,13 @@ export default function CategorySection() {
         >
           {categories.map((c, i) => (
             <Link
-              key={c.number}
-              href={c.href}
+              key={c.id}
+              href={`/shop?category=${encodeURIComponent(c.slug || c.name)}`}
               onMouseMove={onCardMove}
               onMouseLeave={onCardLeave}
               style={{ transitionDelay: visible ? `${i * 70}ms` : "0ms" }}
               className={`group relative overflow-hidden rounded-2xl bg-[#17171B] shadow-[0_10px_30px_rgba(0,0,0,0.08)] transition-[opacity,transform,box-shadow] duration-500 will-change-transform hover:shadow-[0_20px_40px_rgba(0,0,0,0.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#78D94F] ${
-                c.span
+                i === 0 ? "col-span-2 sm:col-span-1" : ""
               } ${
                 visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
               }`}
@@ -158,7 +131,7 @@ export default function CategorySection() {
                 </h3>
 
                 <p className="m-0 mt-1 hidden text-xs font-normal text-white/75 sm:block">
-                  {c.subtitle}
+                  {c.description}
                 </p>
 
                 <div className="mt-2 flex items-center gap-2 text-[10px] font-medium tracking-[0.12em] text-white sm:mt-3 sm:gap-2.5 sm:text-xs">

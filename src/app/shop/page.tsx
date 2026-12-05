@@ -5,12 +5,12 @@ import Link from "next/link";
 import { Inter, Montserrat } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import ProductMockup from "@/components/ProductMockup";
 import {
   addToStoreCart,
   toggleStoreWishlist,
   useStoreWishlist,
 } from "@/lib/store";
+import { useStorefrontData } from "@/lib/useStorefrontData";
 
 /* Fonts: Montserrat for headings, Inter for body/UI */
 const montserrat = Montserrat({
@@ -26,201 +26,6 @@ const inter = Inter({
   variable: "--font-inter",
   display: "swap",
 });
-
-const products = [
-  {
-    id: 1,
-    name: "Football Stadium Legends Metal Poster (A3)",
-    category: "Metal Posters",
-    collection: "Football",
-    price: 699,
-    oldPrice: 999,
-    rating: 4.9,
-    reviews: 142,
-    badge: "BESTSELLER",
-    image: "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=700&q=85",
-  },
-  {
-    id: 2,
-    name: "F1 Circuit Telemetry XXL Desk Pad",
-    category: "Desk Pad",
-    collection: "Cars, Bike & F1",
-    price: 899,
-    oldPrice: 1299,
-    rating: 4.8,
-    reviews: 98,
-    badge: "NEW",
-    image: "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=700&q=85",
-  },
-  {
-    id: 3,
-    name: "Autographed Football Signed Jersey Frame",
-    category: "Signed Jersey Frame",
-    collection: "Football",
-    price: 1499,
-    oldPrice: 1999,
-    rating: 4.9,
-    reviews: 164,
-    badge: "POPULAR",
-    image: "/products/signed-jersey-frame.jpg",
-  },
-  {
-    id: 4,
-    name: "Marvel & DC Superhero Metal Poster (A2)",
-    category: "Metal Posters",
-    collection: "Movie, Series & Characters (DC, Marvel)",
-    price: 999,
-    oldPrice: 1399,
-    rating: 4.8,
-    reviews: 112,
-    badge: "TRENDING",
-    image: "https://images.unsplash.com/photo-1635805737707-575885ab0820?w=700&q=85",
-  },
-  {
-    id: 5,
-    name: "Anime Shonen Neon Metal Poster (A4)",
-    category: "Metal Posters",
-    collection: "Anime",
-    price: 499,
-    oldPrice: 799,
-    rating: 4.9,
-    reviews: 136,
-    badge: "BESTSELLER",
-    image: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=700&q=85",
-  },
-  {
-    id: 6,
-    name: "Pro Gaming & Characters Micro-Weave Desk Pad",
-    category: "Desk Pad",
-    collection: "Games and Characters",
-    price: 949,
-    oldPrice: 1349,
-    rating: 4.8,
-    reviews: 108,
-    badge: "NEW",
-    image: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=700&q=85",
-  },
-  {
-    id: 7,
-    name: "World Cricket Icon Signed Jersey Frame",
-    category: "Signed Jersey Frame",
-    collection: "Cricket",
-    price: 1499,
-    oldPrice: 2199,
-    rating: 4.9,
-    reviews: 84,
-    badge: "POPULAR",
-    image: "https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=700&q=85",
-  },
-  {
-    id: 8,
-    name: "Gym & Motivation Mindset Metal Poster (A3)",
-    category: "Metal Posters",
-    collection: "Gym and Motivation",
-    price: 649,
-    oldPrice: 949,
-    rating: 4.8,
-    reviews: 93,
-    badge: "SALE",
-    image: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=700&q=85",
-  },
-  {
-    id: 9,
-    name: "Lady Boss Executive Statement Metal Poster (A3)",
-    category: "Metal Posters",
-    collection: "Lady Boss",
-    price: 699,
-    oldPrice: 999,
-    rating: 4.9,
-    reviews: 78,
-    badge: "NEW",
-    image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=700&q=85",
-  },
-  {
-    id: 10,
-    name: "Championship Cricket Victory Metal Poster (A2)",
-    category: "Metal Posters",
-    collection: "Cricket",
-    price: 899,
-    oldPrice: 1299,
-    rating: 4.8,
-    reviews: 65,
-    badge: "TRENDING",
-    image: "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=700&q=85",
-  },
-  {
-    id: 11,
-    name: "Superhero Multiverse Gaming Desk Pad",
-    category: "Desk Pad",
-    collection: "Movie, Series & Characters (DC, Marvel)",
-    price: 899,
-    oldPrice: 1249,
-    rating: 4.7,
-    reviews: 59,
-    badge: "",
-    image: "https://images.unsplash.com/photo-1612036782180-6f0b6cd846fe?w=700&q=85",
-  },
-  {
-    id: 12,
-    name: "Anime Cyberpunk Wide Desk Pad",
-    category: "Desk Pad",
-    collection: "Anime",
-    price: 849,
-    oldPrice: 1199,
-    rating: 4.9,
-    reviews: 118,
-    badge: "POPULAR",
-    image: "https://images.unsplash.com/photo-1563089145-599997674d42?w=700&q=85",
-  },
-  {
-    id: 13,
-    name: "Supercar GT Carbon Metal Poster (A2)",
-    category: "Metal Posters",
-    collection: "Cars, Bike & F1",
-    price: 949,
-    oldPrice: 1349,
-    rating: 4.9,
-    reviews: 104,
-    badge: "BESTSELLER",
-    image: "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=700&q=85",
-  },
-  {
-    id: 14,
-    name: "Next-Gen Open World Character Metal Poster (A3)",
-    category: "Metal Posters",
-    collection: "Games and Characters",
-    price: 699,
-    oldPrice: 999,
-    rating: 4.8,
-    reviews: 87,
-    badge: "NEW",
-    image: "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=700&q=85",
-  },
-  {
-    id: 15,
-    name: "Lady Boss Workspace Edition Desk Pad",
-    category: "Desk Pad",
-    collection: "Lady Boss",
-    price: 849,
-    oldPrice: 1199,
-    rating: 4.8,
-    reviews: 62,
-    badge: "POPULAR",
-    image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=700&q=85",
-  },
-  {
-    id: 16,
-    name: "Relentless Hustle Gym Metal Poster (A2)",
-    category: "Metal Posters",
-    collection: "Gym and Motivation",
-    price: 899,
-    oldPrice: 1299,
-    rating: 4.9,
-    reviews: 115,
-    badge: "BESTSELLER",
-    image: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=700&q=85",
-  },
-];
 
 const categories = [
   "All Products",
@@ -284,6 +89,25 @@ const focus =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#78D94F]";
 
 export default function ShopPage() {
+  const {
+    products,
+    categories: dbCategories,
+    collections: dbCollections,
+  } = useStorefrontData();
+  const dynamicCategories = useMemo(
+    () =>
+      dbCategories.length > 0
+        ? ["All Products", ...dbCategories.map((c) => c.name)]
+        : categories,
+    [dbCategories]
+  );
+  const dynamicCollections = useMemo(
+    () =>
+      dbCollections.length > 0
+        ? ["All Collections", ...dbCollections.map((c) => c.name)]
+        : collectionsList,
+    [dbCollections]
+  );
   const [category, setCategory] = useState("All Products");
   const [collection, setCollection] = useState("All Collections");
   const [sizeFilter, setSizeFilter] = useState("All");
@@ -383,19 +207,19 @@ export default function ShopPage() {
     else if (sort === "price-high") result = [...result].sort((a, b) => b.price - a.price);
     else if (sort === "rating") result = [...result].sort((a, b) => b.rating - a.rating);
     return result;
-  }, [category, collection, sizeFilter, search, sort, maxPrice]);
+  }, [products, category, collection, sizeFilter, search, sort, maxPrice]);
 
   const counts = useMemo(() => {
     const c: Record<string, number> = { "All Products": products.length };
     products.forEach((p) => (c[p.category] = (c[p.category] ?? 0) + 1));
     return c;
-  }, []);
+  }, [products]);
 
   const collectionCounts = useMemo(() => {
     const c: Record<string, number> = { "All Collections": products.length };
     products.forEach((p) => (c[p.collection] = (c[p.collection] ?? 0) + 1));
     return c;
-  }, []);
+  }, [products]);
 
   const activeCount =
     (category !== "All Products" ? 1 : 0) +
@@ -492,7 +316,7 @@ export default function ShopPage() {
       <div>
         <h4 className="text-sm font-semibold text-[#17171B]">Categories</h4>
         <div className="mt-2 space-y-1">
-          {categories.map((item) => {
+          {dynamicCategories.map((item) => {
             const on = category === item;
             return (
               <button
@@ -528,7 +352,7 @@ export default function ShopPage() {
       <div>
         <h4 className="text-sm font-semibold text-[#17171B]">Collections</h4>
         <div className="mt-2 space-y-0.5">
-          {collectionsList.map((item) => {
+          {dynamicCollections.map((item) => {
             const on = collection === item;
             return (
               <button
@@ -855,12 +679,14 @@ export default function ShopPage() {
                             <Link
                               href={`/products/${product.id}`}
                               aria-label={product.name}
-                              className={`block aspect-[4/4.2] w-full ${focus}`}
+                              className={`block ${focus}`}
                             >
-                              <ProductMockup
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
                                 src={product.image}
                                 alt={product.name}
-                                category={product.category}
+                                loading="lazy"
+                                className="aspect-[4/4.2] w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-105"
                               />
                             </Link>
 
