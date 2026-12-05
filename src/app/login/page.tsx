@@ -130,14 +130,14 @@ export default function LoginPage() {
 
       <main
         ref={pageRef}
-        className={`${montserrat.variable} ${inter.variable} min-h-screen bg-[#F7F8F5] px-4 py-10 font-[family-name:var(--font-inter)] sm:px-6 lg:py-14`}
+        className={`${montserrat.variable} ${inter.variable} flex min-h-[calc(100svh-72px)] items-center justify-center bg-[#F7F8F5] px-4 py-4 font-[family-name:var(--font-inter)] sm:px-6 lg:py-5`}
       >
         <div
           data-reveal
-          className={`${revealCls} mx-auto grid max-w-6xl overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-[0_20px_60px_rgba(0,0,0,0.06)] md:grid-cols-2`}
+          className={`${revealCls} mx-auto grid w-full max-w-5xl overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-[0_20px_60px_rgba(0,0,0,0.06)] md:grid-cols-2`}
         >
           {/* Left Showcase Panel */}
-          <div className="relative hidden min-h-[600px] flex-col justify-between overflow-hidden bg-[#17171B] p-12 text-white md:flex">
+          <div className="relative hidden flex-col justify-between overflow-hidden bg-[#17171B] p-8 text-white md:flex lg:p-9">
             <div className="absolute -left-20 -top-20 h-72 w-72 rounded-full bg-[#78D94F]/15 blur-3xl" />
             <div className="absolute -bottom-28 -right-16 h-80 w-80 rounded-full bg-[#78D94F]/10 blur-3xl" />
             <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.035)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
@@ -154,17 +154,17 @@ export default function LoginPage() {
                 Welcome to Epic Store
               </p>
               <h1
-                className={`${head} mt-4 max-w-md text-3xl font-semibold uppercase leading-[1.08] tracking-tight lg:text-4xl`}
+                className={`${head} mt-3 max-w-md text-2xl font-semibold uppercase leading-[1.08] tracking-tight lg:text-3xl`}
               >
                 Make your space feel like{" "}
                 <span className="text-[#78D94F]">you.</span>
               </h1>
-              <p className="mt-4 max-w-sm text-sm leading-6 text-gray-400 sm:text-base sm:leading-7">
+              <p className="mt-3 max-w-sm text-sm leading-6 text-gray-400">
                 Discover creative prints, unique designs, and collections
                 selected to bring your walls to life.
               </p>
 
-              <div className="mt-8 space-y-3">
+              <div className="mt-5 space-y-2.5">
                 {[
                   "Quick mobile OTP sign-in & registration",
                   "Save favourites to your personal wishlist",
@@ -189,13 +189,13 @@ export default function LoginPage() {
           </div>
 
           {/* Right Form Panel */}
-          <div className="flex items-center justify-center px-6 py-10 sm:px-12 sm:py-12">
+          <div className="flex items-center justify-center px-5 py-6 sm:px-9 sm:py-7">
             <div className="w-full max-w-md">
               <Link
                 href="/"
-                className={`inline-flex items-center gap-2 text-sm font-semibold text-gray-500 no-underline transition hover:text-[#17171B] ${focus}`}
+                className={`inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 no-underline transition hover:text-[#17171B] ${focus}`}
               >
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 Back to Home
               </Link>
 
@@ -203,7 +203,7 @@ export default function LoginPage() {
               <div
                 role="tablist"
                 aria-label="Account mode"
-                className="mt-7 grid grid-cols-2 rounded-full border border-gray-200 bg-[#F7F8F5] p-1"
+                className="mt-4 grid grid-cols-2 rounded-full border border-gray-200 bg-[#F7F8F5] p-1"
               >
                 {(
                   [
@@ -217,7 +217,7 @@ export default function LoginPage() {
                     role="tab"
                     aria-selected={mode === tab.id}
                     onClick={() => switchMode(tab.id)}
-                    className={`cursor-pointer rounded-full border-0 py-2.5 text-xs font-bold uppercase tracking-[0.12em] transition ${focus} ${
+                    className={`cursor-pointer rounded-full border-0 py-2 text-xs font-bold uppercase tracking-[0.12em] transition ${focus} ${
                       mode === tab.id
                         ? "bg-[#17171B] text-white shadow-sm"
                         : "bg-transparent text-gray-500 hover:text-[#17171B]"
@@ -228,12 +228,12 @@ export default function LoginPage() {
                 ))}
               </div>
 
-              <div className="mt-8">
-                <p className="m-0 text-xs font-semibold uppercase tracking-[0.2em] text-green-700">
+              <div className="mt-4">
+                <p className="m-0 text-[11px] font-semibold uppercase tracking-[0.2em] text-green-700">
                   {mode === "register" ? "New Customer" : "Customer Account"}
                 </p>
                 <h2
-                  className={`${head} m-0 mt-2 text-2xl font-semibold tracking-tight text-[#17171B] sm:text-3xl`}
+                  className={`${head} m-0 mt-1 text-xl font-semibold tracking-tight text-[#17171B] sm:text-2xl`}
                 >
                   {verified
                     ? "You are all set!"
@@ -243,7 +243,7 @@ export default function LoginPage() {
                         ? "Create your account"
                         : "Welcome back"}
                 </h2>
-                <p className="mt-2 text-sm leading-6 text-gray-500">
+                <p className="mt-1 text-xs leading-5 text-gray-500 sm:text-sm">
                   {verified
                     ? "Your demo verification is complete."
                     : otpSent
@@ -279,13 +279,13 @@ export default function LoginPage() {
                   </Link>
                 </div>
               ) : !otpSent ? (
-                <form onSubmit={handleSendOtp} className="mt-7 space-y-5">
+                <form onSubmit={handleSendOtp} className="mt-4 space-y-3">
                   {mode === "register" && (
                     <div>
-                      <label className="mb-2 block text-sm font-semibold text-[#17171B]">
+                      <label className="mb-1.5 block text-xs font-semibold text-[#17171B]">
                         Full Name
                       </label>
-                      <div className="flex items-center rounded-xl border border-gray-200 px-4 transition focus-within:border-[#78D94F]">
+                      <div className="flex items-center rounded-xl border border-gray-200 px-3.5 transition focus-within:border-[#78D94F]">
                         <User className="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
                         <input
                           type="text"
@@ -295,18 +295,18 @@ export default function LoginPage() {
                             setFeedback(null);
                           }}
                           placeholder="Enter your full name"
-                          className="w-full border-0 bg-transparent px-3 py-3.5 text-sm outline-none"
+                          className="w-full border-0 bg-transparent px-3 py-2.5 text-sm outline-none"
                         />
                       </div>
                     </div>
                   )}
 
                   <div>
-                    <label className="mb-2 block text-sm font-semibold text-[#17171B]">
+                    <label className="mb-1.5 block text-xs font-semibold text-[#17171B]">
                       Mobile Number
                     </label>
                     <div className="flex overflow-hidden rounded-xl border border-gray-200 transition focus-within:border-[#78D94F]">
-                      <span className="flex items-center gap-1.5 border-r border-gray-200 bg-[#F7F8F5] px-4 text-sm font-semibold text-gray-600">
+                      <span className="flex items-center gap-1.5 border-r border-gray-200 bg-[#F7F8F5] px-3.5 text-xs font-semibold text-gray-600 sm:text-sm">
                         <Phone className="h-3.5 w-3.5 text-gray-400" aria-hidden="true" />
                         +91
                       </span>
@@ -319,14 +319,14 @@ export default function LoginPage() {
                           setFeedback(null);
                         }}
                         placeholder="Enter 10-digit mobile number"
-                        className="w-full border-0 bg-transparent px-4 py-3.5 text-sm outline-none"
+                        className="w-full border-0 bg-transparent px-3.5 py-2.5 text-sm outline-none"
                       />
                     </div>
                   </div>
 
                   <button
                     type="submit"
-                    className={`group inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-[#17171B] px-6 py-4 text-sm font-bold tracking-[0.08em] text-white transition hover:bg-[#78D94F] hover:text-[#17171B] ${focus}`}
+                    className={`group inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-[#17171B] px-6 py-3 text-xs font-bold tracking-[0.08em] text-white transition hover:bg-[#78D94F] hover:text-[#17171B] sm:text-sm ${focus}`}
                   >
                     {mode === "register" ? "SEND OTP & REGISTER" : "SEND OTP"}
                     <ArrowRight
@@ -336,9 +336,9 @@ export default function LoginPage() {
                   </button>
                 </form>
               ) : (
-                <form onSubmit={handleVerifyOtp} className="mt-7 space-y-5">
+                <form onSubmit={handleVerifyOtp} className="mt-4 space-y-3">
                   <div>
-                    <label className="mb-2 block text-sm font-semibold text-[#17171B]">
+                    <label className="mb-1.5 block text-xs font-semibold text-[#17171B]">
                       Enter 6-Digit OTP
                     </label>
                     <input
@@ -351,13 +351,13 @@ export default function LoginPage() {
                         setFeedback(null);
                       }}
                       placeholder="••••••"
-                      className="w-full rounded-xl border border-gray-200 px-4 py-3.5 text-center text-xl font-bold tracking-[0.5em] outline-none transition focus:border-[#78D94F]"
+                      className="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-center text-lg font-bold tracking-[0.5em] outline-none transition focus:border-[#78D94F]"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className={`group inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-[#78D94F] px-6 py-4 text-sm font-bold tracking-[0.08em] text-[#17171B] transition hover:bg-[#17171B] hover:text-white ${focus}`}
+                    className={`group inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-[#78D94F] px-6 py-3 text-xs font-bold tracking-[0.08em] text-[#17171B] transition hover:bg-[#17171B] hover:text-white sm:text-sm ${focus}`}
                   >
                     VERIFY & CONTINUE
                     <ArrowRight
@@ -373,7 +373,7 @@ export default function LoginPage() {
                       setOtp("");
                       setFeedback(null);
                     }}
-                    className="w-full cursor-pointer border-0 bg-transparent text-sm font-semibold text-gray-500 transition hover:text-[#17171B]"
+                    className="w-full cursor-pointer border-0 bg-transparent text-xs font-semibold text-gray-500 transition hover:text-[#17171B]"
                   >
                     Change mobile number
                   </button>
@@ -383,7 +383,7 @@ export default function LoginPage() {
               {feedback && (
                 <p
                   role="status"
-                  className={`mt-5 rounded-xl border px-4 py-3 text-sm font-medium ${
+                  className={`mt-3 rounded-xl border px-3.5 py-2 text-xs font-medium sm:text-sm ${
                     feedback.type === "error"
                       ? "border-red-200 bg-red-50 text-red-700"
                       : feedback.type === "success"
@@ -396,19 +396,19 @@ export default function LoginPage() {
               )}
 
               {/* Social Login Divider & Buttons */}
-              <div className="mt-6 flex items-center gap-3">
+              <div className="mt-4 flex items-center gap-3">
                 <span className="h-px flex-1 bg-gray-200" />
-                <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-gray-400">
+                <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-gray-400">
                   Or continue with
                 </span>
                 <span className="h-px flex-1 bg-gray-200" />
               </div>
 
-              <div className="mt-4 grid grid-cols-2 gap-3">
+              <div className="mt-3 grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   onClick={() => handleSocialLogin("Google")}
-                  className={`inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-full border border-gray-200 bg-white px-4 py-3 text-xs font-semibold text-[#17171B] transition hover:border-[#17171B] hover:bg-[#F7F8F5] ${focus}`}
+                  className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-[#17171B] transition hover:border-[#17171B] hover:bg-[#F7F8F5] ${focus}`}
                 >
                   <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                     <path
@@ -434,7 +434,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => handleSocialLogin("Apple")}
-                  className={`inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-full border border-gray-200 bg-white px-4 py-3 text-xs font-semibold text-[#17171B] transition hover:border-[#17171B] hover:bg-[#F7F8F5] ${focus}`}
+                  className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-[#17171B] transition hover:border-[#17171B] hover:bg-[#F7F8F5] ${focus}`}
                 >
                   <svg
                     className="h-4 w-4 shrink-0 fill-current"
@@ -447,18 +447,18 @@ export default function LoginPage() {
                 </button>
               </div>
 
-              <div className="mt-4">
+              <div className="mt-3">
                 <Link
                   href="/checkout"
-                  className={`flex w-full items-center justify-center gap-2 rounded-full border border-gray-200 bg-[#F7F8F5] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#17171B] no-underline transition hover:border-[#17171B] hover:bg-[#17171B] hover:text-white ${focus}`}
+                  className={`flex w-full items-center justify-center gap-2 rounded-full border border-gray-200 bg-[#F7F8F5] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#17171B] no-underline transition hover:border-[#17171B] hover:bg-[#17171B] hover:text-white ${focus}`}
                 >
                   Continue with Guest Checkout
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
 
-              <div className="mt-6 border-t border-gray-100 pt-6 text-center">
-                <p className="m-0 text-xs leading-6 text-gray-500">
+              <div className="mt-4 border-t border-gray-100 pt-3.5 text-center">
+                <p className="m-0 text-[11px] leading-5 text-gray-500">
                   By continuing, you agree to our{" "}
                   <Link
                     href="/terms"
