@@ -453,6 +453,8 @@ export function getSchemaSetupQueries(appDb: string): string[] {
       description TEXT,
       image TEXT NOT NULL,
       background_image TEXT,
+      background_image_2 TEXT,
+      background_image_3 TEXT,
       sales INT NOT NULL DEFAULT 0,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )`,
@@ -765,6 +767,8 @@ export async function ensureMediaColumns(): Promise<void> {
     await runInAppDatabase([
       "ALTER TABLE categories ADD COLUMN IF NOT EXISTS default_background TEXT",
       "ALTER TABLE products ADD COLUMN IF NOT EXISTS background_image TEXT",
+      "ALTER TABLE products ADD COLUMN IF NOT EXISTS background_image_2 TEXT",
+      "ALTER TABLE products ADD COLUMN IF NOT EXISTS background_image_3 TEXT",
       "ALTER TABLE products ADD COLUMN IF NOT EXISTS collection_name VARCHAR(160) DEFAULT ''",
       "ALTER TABLE products ADD COLUMN IF NOT EXISTS old_price DECIMAL(10,2) NOT NULL DEFAULT 0",
       "ALTER TABLE products ADD COLUMN IF NOT EXISTS badge VARCHAR(60) DEFAULT ''",
@@ -783,7 +787,7 @@ export async function getStorefrontDataFromDb() {
   await ensureMediaColumns();
 
   const [productsRes, categoriesRes, collectionsRes] = await runInAppDatabase([
-    "SELECT id, name, sku, category, collection_name, price, old_price, stock, badge, rating, reviews_count, description, image, background_image FROM products WHERE status = 'Active' ORDER BY id DESC",
+    "SELECT id, name, sku, category, collection_name, price, old_price, stock, badge, rating, reviews_count, description, image, background_image, background_image_2, background_image_3 FROM products WHERE status = 'Active' ORDER BY id DESC",
     "SELECT id, name, slug, description, image, default_background FROM categories WHERE status = 'Active' ORDER BY id ASC",
     "SELECT id, name, slug, description, image, featured FROM collections WHERE status = 'Active' ORDER BY id ASC",
   ]);
@@ -806,6 +810,8 @@ export async function getStorefrontDataFromDb() {
       description: r.description ?? "",
       image: r.image ?? "",
       backgroundImage: r.background_image ?? "",
+      backgroundImage2: r.background_image_2 ?? "",
+      backgroundImage3: r.background_image_3 ?? "",
     };
   });
 
@@ -865,7 +871,7 @@ export async function getAdminDataFromDb() {
     reviewsRes,
     enquiriesRes,
   ] = await runInAppDatabase([
-    "SELECT id, name, sku, category, price, stock, status, image, background_image, sales FROM products ORDER BY id DESC",
+    "SELECT id, name, sku, category, price, stock, status, image, background_image, background_image_2, background_image_3, sales FROM products ORDER BY id DESC",
     "SELECT id, order_id, first_name, last_name, email, phone, payment_method, total, status, items_json, DATE_FORMAT(created_at, '%d %b %Y') AS formatted_date FROM orders ORDER BY id DESC",
     "SELECT id, name, email, phone, joined, orders_count, spent, status, address FROM customers ORDER BY id DESC",
     "SELECT id, name, slug, description, image, default_background, status FROM categories ORDER BY id ASC",
@@ -884,6 +890,8 @@ export async function getAdminDataFromDb() {
     status: (r.status ?? "Active") as "Active" | "Draft" | "Out of Stock",
     image: r.image ?? "",
     backgroundImage: r.background_image ?? "",
+    backgroundImage2: r.background_image_2 ?? "",
+    backgroundImage3: r.background_image_3 ?? "",
     sales: Number(r.sales ?? 0),
   }));
 

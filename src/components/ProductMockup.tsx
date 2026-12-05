@@ -55,12 +55,15 @@ export function useCategoryBackgrounds(): Record<string, string> {
   return backgrounds;
 }
 
+export type MockupAngle = "front" | "left" | "right";
+
 type ProductMockupProps = {
   src: string;
   alt: string;
   category: string;
   backgroundUrl?: string;
   backgroundClassName?: string;
+  angle?: MockupAngle;
   posterScaleClass?: string;
   className?: string;
 };
@@ -71,6 +74,7 @@ export default function ProductMockup({
   category,
   backgroundUrl,
   backgroundClassName = "",
+  angle = "front",
   posterScaleClass = "scale-100",
   className = "",
 }: ProductMockupProps) {
@@ -84,39 +88,81 @@ export default function ProductMockup({
   const isDeskPad = normalizedCategory.includes("desk");
   const isJerseyFrame = normalizedCategory.includes("jersey");
 
+  const sceneTransform =
+    angle === "left"
+      ? isDeskPad
+        ? "perspective(950px) rotateX(8deg) rotateY(10deg) scale(1.2)"
+        : "perspective(1050px) rotateY(11deg) scale(1.16)"
+      : angle === "right"
+        ? isDeskPad
+          ? "perspective(950px) rotateX(10deg) rotateY(-11deg) scale(1.24)"
+          : "perspective(1050px) rotateY(-11deg) scale(1.18)"
+        : undefined;
+
+  const bgPositionClass =
+    angle === "left"
+      ? isDeskPad
+        ? "object-[25%_55%]"
+        : "object-[32%_50%]"
+      : angle === "right"
+        ? isDeskPad
+          ? "object-[78%_60%]"
+          : "object-[68%_50%]"
+        : "object-center";
+
+  const angledShadowClass =
+    angle === "left"
+      ? isDeskPad
+        ? "shadow-[14px_18px_32px_rgba(0,0,0,0.62),0_4px_10px_rgba(0,0,0,0.38)]"
+        : "shadow-[18px_24px_44px_-6px_rgba(0,0,0,0.52),6px_8px_16px_-4px_rgba(0,0,0,0.32)]"
+      : angle === "right"
+        ? isDeskPad
+          ? "shadow-[-14px_18px_32px_rgba(0,0,0,0.62),0_4px_10px_rgba(0,0,0,0.38)]"
+          : "shadow-[-18px_24px_44px_-6px_rgba(0,0,0,0.52),-6px_8px_16px_-4px_rgba(0,0,0,0.32)]"
+        : isDeskPad
+          ? "shadow-[0_14px_28px_rgba(0,0,0,0.58),0_3px_8px_rgba(0,0,0,0.35)]"
+          : isJerseyFrame
+            ? "shadow-[0_24px_44px_-8px_rgba(0,0,0,0.48),0_8px_18px_-4px_rgba(0,0,0,0.28)]"
+            : "shadow-[0_24px_44px_-8px_rgba(0,0,0,0.44),0_8px_18px_-4px_rgba(0,0,0,0.24)]";
+
   return (
     <div
       className={`relative h-full w-full overflow-hidden bg-[#1D1F22] ${className}`}
     >
-      {/* Category Default (or Custom Override) Background */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={resolvedBackground}
-        alt=""
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 h-full w-full object-cover brightness-[1.03] contrast-[1.04] ${backgroundClassName}`}
-      />
-      {/* Warm overhead gallery spotlight + subtle edge vignette */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(255,250,238,0.18),transparent_60%),radial-gradient(circle_at_50%_50%,transparent_48%,rgba(10,12,16,0.24)_100%)]" />
-
-      {/* Product Artwork Mounted on Category Background */}
       <div
-        className={`relative flex h-full w-full justify-center px-3 ${isDeskPad ? "items-end pb-5 pt-16 sm:pb-7" : "items-center pb-7 pt-5"
-          }`}
+        className="relative h-full w-full transition-transform duration-500 ease-out"
+        style={sceneTransform ? { transform: sceneTransform } : undefined}
       >
+        {/* Category Default (or Custom Override) Background */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={resolvedBackground}
+          alt=""
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 h-full w-full object-cover brightness-[1.03] contrast-[1.04] ${bgPositionClass} ${backgroundClassName}`}
+        />
+        {/* Warm overhead gallery spotlight + subtle edge vignette */}
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(255,250,238,0.18),transparent_60%),radial-gradient(circle_at_50%_50%,transparent_48%,rgba(10,12,16,0.24)_100%)]" />
+
+        {/* Product Artwork Mounted on Category Background */}
         <div
-          className={`relative overflow-hidden bg-white transition-transform duration-500 ease-out group-hover:scale-[1.03] ${posterScaleClass} ${isDeskPad
-              ? "aspect-[16/8.2] w-[76%] rounded-lg border-2 border-[#17171B]/80 shadow-[0_14px_28px_rgba(0,0,0,0.58),0_3px_8px_rgba(0,0,0,0.35)] ring-1 ring-white/15"
-              : isJerseyFrame
-                ? "aspect-[4/5] w-[30%] rounded-[2px] border-[3px] border-[#141416] shadow-[0_24px_44px_-8px_rgba(0,0,0,0.48),0_8px_18px_-4px_rgba(0,0,0,0.28)] ring-1 ring-white/25"
-                : "aspect-[4/5] w-[30%] rounded-[2px] border border-black/15 shadow-[0_24px_44px_-8px_rgba(0,0,0,0.44),0_8px_18px_-4px_rgba(0,0,0,0.24)] ring-1 ring-white/25"
+          className={`relative flex h-full w-full justify-center px-3 ${isDeskPad ? "items-end pb-5 pt-16 sm:pb-7" : "items-center pb-7 pt-5"
             }`}
         >
-          <LoadingImage
-            src={src}
-            alt={alt}
-            className="h-full w-full object-cover"
-          />
+          <div
+            className={`relative overflow-hidden bg-white transition-transform duration-500 ease-out group-hover:scale-[1.03] ${posterScaleClass} ${angledShadowClass} ${isDeskPad
+                ? "aspect-[16/8.2] w-[76%] rounded-lg border-2 border-[#17171B]/80 ring-1 ring-white/15"
+                : isJerseyFrame
+                  ? "aspect-[4/5] w-[30%] rounded-[2px] border-[3px] border-[#141416] ring-1 ring-white/25"
+                  : "aspect-[4/5] w-[30%] rounded-[2px] border border-black/15 ring-1 ring-white/25"
+              }`}
+          >
+            <LoadingImage
+              src={src}
+              alt={alt}
+              className="h-full w-full object-cover"
+            />
+          </div>
         </div>
       </div>
     </div>

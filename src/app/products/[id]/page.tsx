@@ -23,7 +23,11 @@ import {
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import LoadingImage from "@/components/LoadingImage";
-import ProductMockup from "@/components/ProductMockup";
+import ProductMockup, {
+  type MockupAngle,
+  useCategoryBackgrounds,
+} from "@/components/ProductMockup";
+import { getDefaultCategoryBackground } from "@/lib/categoryBackgrounds";
 import {
   addToStoreCart,
   toggleStoreWishlist,
@@ -62,6 +66,8 @@ type ProductItem = {
   reviews: number;
   image: string;
   backgroundImage?: string;
+  backgroundImage2?: string;
+  backgroundImage3?: string;
   gallery?: string[];
   description: string;
   sku: string;
@@ -87,6 +93,7 @@ function toSlug(value: string) {
 
 function ProductDetailsContent() {
   const { products: dbProducts, loading } = useStorefrontData();
+  const categoryBackgrounds = useCategoryBackgrounds();
   const params = useParams<{ id: string }>();
   const rawId = decodeURIComponent(params.id || "");
   const normalizedSlug = toSlug(rawId);
@@ -105,6 +112,8 @@ function ProductDetailsContent() {
       reviews: item.reviews,
       image: item.image,
       backgroundImage: item.backgroundImage,
+      backgroundImage2: item.backgroundImage2,
+      backgroundImage3: item.backgroundImage3,
       description:
         item.description ||
         `Crafted in our studio for statement spaces. Premium ${item.category.toLowerCase()} designed for crisp detail and lasting durability.`,
@@ -196,63 +205,52 @@ function ProductDetailsContent() {
     ((product.oldPrice - product.price) / product.oldPrice) * 100
   );
 
+  const categoryDefaultBg =
+    categoryBackgrounds[product.category] ||
+    getDefaultCategoryBackground(product.category);
+  const primaryBg = product.backgroundImage?.trim() || categoryDefaultBg;
+  const secondaryBg = product.backgroundImage2?.trim() || primaryBg;
+  const tertiaryBg = product.backgroundImage3?.trim() || primaryBg;
+
   const galleryViews: Array<{
     label: string;
     isWallMockup: boolean;
     backgroundUrl: string;
     backgroundClassName?: string;
-  }> = isDeskPad
-      ? [
-        {
-          label: "Product Artwork",
-          isWallMockup: false,
-          backgroundUrl: "",
-        },
-        {
-          label: "Walnut Desk",
-          isWallMockup: true,
-          backgroundUrl:
-            product.backgroundImage || "/backgrounds/desk-pad-studio-bg.jpg",
-        },
-        {
-          label: "Dark Carbon Desk",
-          isWallMockup: true,
-          backgroundUrl: "/backgrounds/desk-pad-studio-bg.jpg",
-          backgroundClassName: "grayscale contrast-[1.18] brightness-[0.62]",
-        },
-        {
-          label: "Light Oak Desk",
-          isWallMockup: true,
-          backgroundUrl: "/backgrounds/desk-pad-studio-bg.jpg",
-          backgroundClassName: "brightness-[1.18] saturate-[0.72] contrast-[0.95]",
-        },
-      ]
-      : [
-        {
-          label: "Product Artwork",
-          isWallMockup: false,
-          backgroundUrl: "",
-        },
-        {
-          label: "Studio Wall",
-          isWallMockup: true,
-          backgroundUrl:
-            product.backgroundImage ||
-            (product.category.toLowerCase().includes("jersey")
-              ? "/backgrounds/jersey-frame-wall-bg.jpg"
-              : "/backgrounds/metal-posters-wide-wall.jpg"),
-        },
-        {
-          label: "Museum Gallery",
-          isWallMockup: true,
-          backgroundUrl: "/backgrounds/jersey-frame-wall-bg.jpg",
-        },
-        {
-          label: "Gallery Loft",
-          isWallMockup: true,
-          backgroundUrl: "/backgrounds/minimal-gallery-loft.jpg",
-        },
-      ];
+    angle?: MockupAngle;
+  }> = [
+    {
+      label: "Product Artwork",
+      isWallMockup: false,
+      backgroundUrl: "",
+    },
+    {
+      label: isDeskPad ? "Desk Front View" : "Front View",
+      isWallMockup: true,
+      backgroundUrl: primaryBg,
+      angle: "front",
+    },
+    {
+      label: isDeskPad ? "Desk Left Angle" : "Left Angle",
+      isWallMockup: true,
+      backgroundUrl: secondaryBg,
+      backgroundClassName:
+        isDeskPad && !product.backgroundImage2?.trim()
+          ? "grayscale contrast-[1.18] brightness-[0.62]"
+          : undefined,
+      angle: "left",
+    },
+    {
+      label: isDeskPad ? "Desk Right Angle" : "Right Angle",
+      isWallMockup: true,
+      backgroundUrl: tertiaryBg,
+      backgroundClassName:
+        isDeskPad && !product.backgroundImage3?.trim()
+          ? "brightness-[1.18] saturate-[0.72] contrast-[0.95]"
+          : undefined,
+      angle: "right",
+    },
+  ];
 
   const safeSlideIndex = activeSlideIndex % galleryViews.length;
   const activeView = galleryViews[safeSlideIndex];
@@ -375,6 +373,7 @@ function ProductDetailsContent() {
                       category={product.category}
                       backgroundUrl={activeView.backgroundUrl}
                       backgroundClassName={activeView.backgroundClassName}
+                      angle={activeView.angle}
                       posterScaleClass={posterScaleClass}
                     />
                   ) : (
@@ -442,6 +441,7 @@ function ProductDetailsContent() {
                             category={product.category}
                             backgroundUrl={view.backgroundUrl}
                             backgroundClassName={view.backgroundClassName}
+                            angle={view.angle}
                           />
                         ) : (
                           <LoadingImage

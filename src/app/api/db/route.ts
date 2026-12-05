@@ -113,7 +113,7 @@ export async function POST(request: NextRequest) {
       await ensureMediaColumns();
       if (action === "create") {
         const [res] = await runInAppDatabase([
-          `INSERT INTO products (name, sku, category, collection_name, price, old_price, stock, status, badge, description, image, background_image) VALUES (
+          `INSERT INTO products (name, sku, category, collection_name, price, old_price, stock, status, badge, description, image, background_image, background_image_2, background_image_3) VALUES (
             ${sqlEscape(body.name)},
             ${sqlEscape(body.sku)},
             ${sqlEscape(body.category)},
@@ -125,7 +125,9 @@ export async function POST(request: NextRequest) {
             ${sqlEscape(body.badge ?? "")},
             ${sqlEscape(body.description ?? "")},
             ${sqlEscape(body.image ?? "")},
-            ${sqlEscape(body.backgroundImage ?? "")}
+            ${sqlEscape(body.backgroundImage ?? "")},
+            ${sqlEscape(body.backgroundImage2 ?? "")},
+            ${sqlEscape(body.backgroundImage3 ?? "")}
           )`,
         ]);
         return Response.json({ ok: true, insertId: res?.insertId ?? 0 });
@@ -144,7 +146,9 @@ export async function POST(request: NextRequest) {
             badge = ${sqlEscape(body.badge ?? "")},
             description = ${sqlEscape(body.description ?? "")},
             image = ${sqlEscape(body.image)},
-            background_image = ${sqlEscape(body.backgroundImage ?? "")}
+            background_image = ${sqlEscape(body.backgroundImage ?? "")},
+            background_image_2 = ${sqlEscape(body.backgroundImage2 ?? "")},
+            background_image_3 = ${sqlEscape(body.backgroundImage3 ?? "")}
           WHERE id = ${sqlEscape(Number(body.id))}`,
         ]);
         return Response.json({ ok: true });

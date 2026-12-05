@@ -51,6 +51,8 @@ type Product = {
   status: ProductStatus;
   image: string;
   backgroundImage?: string;
+  backgroundImage2?: string;
+  backgroundImage3?: string;
 };
 
 const initialProducts: Product[] = [
@@ -136,6 +138,8 @@ const emptyForm = {
   status: "Active" as ProductStatus,
   image: "",
   backgroundImage: "",
+  backgroundImage2: "",
+  backgroundImage3: "",
 };
 
 const head = `${montserrat.className} font-[family-name:var(--font-montserrat)]`;
@@ -240,6 +244,8 @@ export default function AdminProductsPage() {
       status: product.status,
       image: product.image,
       backgroundImage: product.backgroundImage ?? "",
+      backgroundImage2: product.backgroundImage2 ?? "",
+      backgroundImage3: product.backgroundImage3 ?? "",
     });
     setFormError("");
     setModalOpen(true);
@@ -293,6 +299,8 @@ export default function AdminProductsPage() {
         form.image.trim() ||
         "https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=300",
       backgroundImage: form.backgroundImage.trim(),
+      backgroundImage2: form.backgroundImage2.trim(),
+      backgroundImage3: form.backgroundImage3.trim(),
     };
 
     if (editingId !== null) {
@@ -792,9 +800,9 @@ export default function AdminProductsPage() {
                   />
                 </div>
 
-                <div className="sm:col-span-2">
+                <div className="space-y-4 sm:col-span-2">
                   <CloudinaryImageUpload
-                    label="Custom Background Override (Optional)"
+                    label="Background 1 Override — Front View (Optional)"
                     value={form.backgroundImage}
                     onChange={(url) =>
                       setForm({ ...form, backgroundImage: url })
@@ -803,23 +811,76 @@ export default function AdminProductsPage() {
                     placeholder="Leave empty to use the category's default background"
                     previewClassName="relative h-24 w-36 overflow-hidden rounded-xl border border-gray-200 bg-gray-100"
                   />
+                  <CloudinaryImageUpload
+                    label="Background 2 Override — Left Angle (Optional)"
+                    value={form.backgroundImage2}
+                    onChange={(url) =>
+                      setForm({ ...form, backgroundImage2: url })
+                    }
+                    folder="epic-store/product-backgrounds"
+                    placeholder="Leave empty to use Background 1 or category default"
+                    previewClassName="relative h-24 w-36 overflow-hidden rounded-xl border border-gray-200 bg-gray-100"
+                  />
+                  <CloudinaryImageUpload
+                    label="Background 3 Override — Right Angle (Optional)"
+                    value={form.backgroundImage3}
+                    onChange={(url) =>
+                      setForm({ ...form, backgroundImage3: url })
+                    }
+                    folder="epic-store/product-backgrounds"
+                    placeholder="Leave empty to use Background 1 or category default"
+                    previewClassName="relative h-24 w-36 overflow-hidden rounded-xl border border-gray-200 bg-gray-100"
+                  />
                 </div>
 
                 {form.image.trim() && (
                   <div className="sm:col-span-2">
                     <p className="mb-2 text-xs font-bold uppercase tracking-wider text-gray-500">
-                      Live Category Background Preview ({form.category})
+                      Live 3-Background Previews ({form.category})
                     </p>
-                    <div className="aspect-[16/10] w-full max-w-sm overflow-hidden rounded-2xl border border-gray-200">
-                      <ProductMockup
-                        src={form.image}
-                        alt={form.name || "Product preview"}
-                        category={form.category}
-                        backgroundUrl={
-                          form.backgroundImage.trim() ||
-                          categoryBackgrounds[form.category]
-                        }
-                      />
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      {(
+                        [
+                          {
+                            label: "View 1 (Front)",
+                            url:
+                              form.backgroundImage.trim() ||
+                              categoryBackgrounds[form.category],
+                            angle: "front" as const,
+                          },
+                          {
+                            label: "View 2 (Left Angle)",
+                            url:
+                              form.backgroundImage2.trim() ||
+                              form.backgroundImage.trim() ||
+                              categoryBackgrounds[form.category],
+                            angle: "left" as const,
+                          },
+                          {
+                            label: "View 3 (Right Angle)",
+                            url:
+                              form.backgroundImage3.trim() ||
+                              form.backgroundImage.trim() ||
+                              categoryBackgrounds[form.category],
+                            angle: "right" as const,
+                          },
+                        ]
+                      ).map((preview) => (
+                        <div key={preview.label} className="space-y-1">
+                          <div className="aspect-[16/10] w-full overflow-hidden rounded-xl border border-gray-200">
+                            <ProductMockup
+                              src={form.image}
+                              alt={form.name || "Product preview"}
+                              category={form.category}
+                              backgroundUrl={preview.url}
+                              angle={preview.angle}
+                            />
+                          </div>
+                          <p className="text-center text-[10px] font-semibold uppercase tracking-wider text-gray-500">
+                            {preview.label}
+                          </p>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 )}

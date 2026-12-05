@@ -17,6 +17,8 @@ export type StorefrontProduct = {
   description: string;
   image: string;
   backgroundImage: string;
+  backgroundImage2?: string;
+  backgroundImage3?: string;
 };
 
 export type StorefrontCategory = {
