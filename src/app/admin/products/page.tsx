@@ -64,8 +64,7 @@ const initialProducts: Product[] = [
     price: 699,
     stock: 45,
     status: "Active",
-    image:
-      "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=300",
+    image: "/products/art-bauhaus-eclipse.jpg",
   },
   {
     id: 2,
@@ -75,8 +74,7 @@ const initialProducts: Product[] = [
     price: 899,
     stock: 32,
     status: "Active",
-    image:
-      "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=300",
+    image: "/products/art-great-wave.jpg",
   },
   {
     id: 3,
@@ -96,8 +94,7 @@ const initialProducts: Product[] = [
     price: 999,
     stock: 22,
     status: "Active",
-    image:
-      "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=300",
+    image: "/products/art-cosmic-horizon.jpg",
   },
   {
     id: 5,
@@ -107,8 +104,7 @@ const initialProducts: Product[] = [
     price: 949,
     stock: 18,
     status: "Active",
-    image:
-      "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=300",
+    image: "/products/art-bauhaus-arch.jpg",
   },
   {
     id: 6,
@@ -118,8 +114,7 @@ const initialProducts: Product[] = [
     price: 2799,
     stock: 8,
     status: "Active",
-    image:
-      "https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=300",
+    image: "/products/art-abstract-canvas.jpg",
   },
 ];
 
@@ -297,7 +292,7 @@ export default function AdminProductsPage() {
       status: productStatus,
       image:
         form.image.trim() ||
-        "https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=300",
+        "/products/art-abstract-canvas.jpg",
       backgroundImage: form.backgroundImage.trim(),
       backgroundImage2: form.backgroundImage2.trim(),
       backgroundImage3: form.backgroundImage3.trim(),

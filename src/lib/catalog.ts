@@ -22,8 +22,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     rating: 4.9,
     reviews: 142,
     badge: "BESTSELLER",
-    image:
-      "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=700&q=85",
+    image: "/products/art-bauhaus-eclipse.jpg",
   },
   {
     id: 2,
@@ -35,8 +34,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     rating: 4.8,
     reviews: 98,
     badge: "NEW",
-    image:
-      "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=700&q=85",
+    image: "/products/art-great-wave.jpg",
   },
   {
     id: 3,
@@ -60,8 +58,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     rating: 4.8,
     reviews: 112,
     badge: "TRENDING",
-    image:
-      "https://images.unsplash.com/photo-1635805737707-575885ab0820?w=700&q=85",
+    image: "/products/art-bauhaus-mono.jpg",
   },
   {
     id: 5,
@@ -73,8 +70,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     rating: 4.9,
     reviews: 136,
     badge: "BESTSELLER",
-    image:
-      "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=700&q=85",
+    image: "/products/art-cosmic-horizon.jpg",
   },
   {
     id: 6,
@@ -86,8 +82,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     rating: 4.8,
     reviews: 108,
     badge: "NEW",
-    image:
-      "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=700&q=85",
+    image: "/products/art-bauhaus-arch.jpg",
   },
   {
     id: 7,
@@ -99,8 +94,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     rating: 4.9,
     reviews: 84,
     badge: "POPULAR",
-    image:
-      "https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=700&q=85",
+    image: "/products/art-abstract-canvas.jpg",
   },
   {
     id: 8,
@@ -112,8 +106,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     rating: 4.8,
     reviews: 93,
     badge: "SALE",
-    image:
-      "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=700&q=85",
+    image: "/products/art-bauhaus-eclipse.jpg",
   },
   {
     id: 9,
@@ -125,8 +118,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     rating: 4.9,
     reviews: 78,
     badge: "NEW",
-    image:
-      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=700&q=85",
+    image: "/products/art-bauhaus-arch.jpg",
   },
   {
     id: 10,
@@ -138,8 +130,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     rating: 4.8,
     reviews: 65,
     badge: "TRENDING",
-    image:
-      "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=700&q=85",
+    image: "/products/art-abstract-canvas.jpg",
   },
   {
     id: 11,
@@ -151,8 +142,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     rating: 4.7,
     reviews: 59,
     badge: "",
-    image:
-      "https://images.unsplash.com/photo-1612036782180-6f0b6cd846fe?w=700&q=85",
+    image: "/products/art-great-wave.jpg",
   },
   {
     id: 12,
@@ -164,8 +154,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     rating: 4.9,
     reviews: 118,
     badge: "POPULAR",
-    image:
-      "https://images.unsplash.com/photo-1563089145-599997674d42?w=700&q=85",
+    image: "/products/art-cosmic-horizon.jpg",
   },
   {
     id: 13,
@@ -177,8 +166,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     rating: 4.9,
     reviews: 104,
     badge: "BESTSELLER",
-    image:
-      "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=700&q=85",
+    image: "/products/art-bauhaus-mono.jpg",
   },
   {
     id: 14,
@@ -190,8 +178,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     rating: 4.8,
     reviews: 87,
     badge: "NEW",
-    image:
-      "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=700&q=85",
+    image: "/products/art-cosmic-horizon.jpg",
   },
   {
     id: 15,
@@ -203,8 +190,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     rating: 4.8,
     reviews: 62,
     badge: "POPULAR",
-    image:
-      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=700&q=85",
+    image: "/products/art-bauhaus-arch.jpg",
   },
   {
     id: 16,
@@ -216,8 +202,7 @@ export const CATALOG_PRODUCTS: CatalogProduct[] = [
     rating: 4.9,
     reviews: 115,
     badge: "BESTSELLER",
-    image:
-      "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=700&q=85",
+    image: "/products/art-bauhaus-eclipse.jpg",
   },
 ];
 

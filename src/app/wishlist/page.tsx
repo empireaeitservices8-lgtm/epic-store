@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import LoadingImage from "@/components/LoadingImage";
+import { ProductCardMedia } from "@/components/ProductMockup";
 import { useStorefrontData, type StorefrontProduct } from "@/lib/useStorefrontData";
 import {
   addToStoreCart,
@@ -213,10 +213,11 @@ export default function WishlistPage() {
                         href={`/products/${product.id}`}
                         className="block h-full w-full"
                       >
-                        <LoadingImage
+                        <ProductCardMedia
                           src={product.image}
                           alt={product.name}
-                          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                          category={product.category}
+                          backgroundUrl={product.backgroundImage}
                         />
                       </Link>
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Inter, Montserrat } from "next/font/google";
 import { ArrowRight, Check, Heart, Plus, Star } from "lucide-react";
-import ProductMockup from "@/components/ProductMockup";
+import { ProductCardMedia } from "@/components/ProductMockup";
 import {
   addToStoreCart,
   toggleStoreWishlist,
@@ -168,7 +168,7 @@ export default function ProductSection() {
                 {/* Modern Image Frame */}
                 <div className="relative aspect-[4/4.2] overflow-hidden bg-[#F3F4F1]">
                   <Link href={`/products/${p.id}`} className="block h-full w-full">
-                    <ProductMockup
+                    <ProductCardMedia
                       src={p.image}
                       alt={p.name}
                       category={p.category}

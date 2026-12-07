@@ -168,3 +168,41 @@ export default function ProductMockup({
     </div>
   );
 }
+
+type ProductCardMediaProps = {
+  src: string;
+  alt: string;
+  category: string;
+  backgroundUrl?: string;
+  hoverAngle?: MockupAngle;
+  className?: string;
+};
+
+/** Shows the product artwork by default and crossfades to the angled room/desk mockup on card hover. */
+export function ProductCardMedia({
+  src,
+  alt,
+  category,
+  backgroundUrl,
+  hoverAngle = "right",
+  className = "h-full w-full",
+}: ProductCardMediaProps) {
+  return (
+    <div className={`relative overflow-hidden ${className}`}>
+      <LoadingImage
+        src={src}
+        alt={alt}
+        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+      />
+      <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100">
+        <ProductMockup
+          src={src}
+          alt={alt}
+          category={category}
+          backgroundUrl={backgroundUrl}
+          angle={hoverAngle}
+        />
+      </div>
+    </div>
+  );
+}
