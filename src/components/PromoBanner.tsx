@@ -41,7 +41,7 @@ const bundleTiers: BundleTier[] = [
     dimensions: "3 × (11.7 × 16.5 in)",
     price: 1699,
     oldPrice: 2097,
-    scaleClass: "scale-[0.92]",
+    scaleClass: "scale-[0.86]",
   },
   {
     id: 902,
@@ -51,7 +51,7 @@ const bundleTiers: BundleTier[] = [
     price: 2499,
     oldPrice: 2997,
     badge: "MOST POPULAR",
-    scaleClass: "scale-100",
+    scaleClass: "scale-[0.96]",
   },
   {
     id: 903,
@@ -67,19 +67,16 @@ const bundleTiers: BundleTier[] = [
 
 const trioPreviews = [
   {
-    title: "Football Legends",
-    image:
-      "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=700&q=85",
+    title: "Bauhaus Eclipse",
+    image: "/products/art-bauhaus-eclipse.jpg",
   },
   {
-    title: "Anime Neon Arc",
-    image:
-      "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=700&q=85",
+    title: "Cosmic Horizon",
+    image: "/products/art-cosmic-horizon.jpg",
   },
   {
-    title: "F1 Telemetry",
-    image:
-      "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=700&q=85",
+    title: "Bauhaus Arch",
+    image: "/products/art-bauhaus-arch.jpg",
   },
 ];
 
@@ -189,28 +186,40 @@ export default function PromoBanner() {
         </span>
       </div>
 
-      {/* 3-Piece Triptych Frames */}
-      <div
-        className={`grid grid-cols-3 items-center gap-2 py-1 transition-transform duration-500 sm:gap-4 sm:py-2 ${activeBundle.scaleClass}`}
-      >
-        {trioPreviews.map((item, idx) => (
-          <div
-            key={item.title}
-            className={`group relative overflow-hidden rounded-xl border border-white/15 bg-[#0F0F12] shadow-2xl transition duration-500 hover:-translate-y-1 sm:rounded-2xl ${
-              idx === 1 ? "aspect-[3/4.3]" : "aspect-[3/4]"
-            }`}
-          >
-            <LoadingImage
-              src={item.image}
-              alt={item.title}
-              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
-            <span className="absolute bottom-2 left-2 rounded-full bg-black/60 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-white backdrop-blur-sm">
-              {activeBundle.size}
-            </span>
-          </div>
-        ))}
+      {/* 3-Piece Triptych Mounted on Realistic Gallery Wall */}
+      <div className="relative overflow-hidden rounded-xl border border-white/15 bg-[#1D1F22] px-4 py-6 sm:rounded-2xl sm:px-7 sm:py-9">
+        {/* Realistic Studio Wall Background */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/backgrounds/metal-posters-wide-wall.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover brightness-[0.85] contrast-[1.06]"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_18%,rgba(255,250,238,0.2),transparent_62%),radial-gradient(circle_at_50%_50%,transparent_45%,rgba(10,12,16,0.38)_100%)]" />
+
+        <div
+          className={`relative z-10 grid grid-cols-3 items-center gap-2.5 transition-transform duration-500 sm:gap-4 ${activeBundle.scaleClass}`}
+        >
+          {trioPreviews.map((item, idx) => (
+            <div
+              key={item.title}
+              className={`group relative overflow-hidden rounded-[3px] border border-black/30 bg-white shadow-[0_22px_40px_-8px_rgba(0,0,0,0.68),0_8px_16px_-4px_rgba(0,0,0,0.42)] ring-1 ring-white/25 transition duration-500 hover:-translate-y-1 ${
+                idx === 1 ? "aspect-[3/4.2]" : "aspect-[3/4]"
+              }`}
+            >
+              <LoadingImage
+                src={item.image}
+                alt={item.title}
+                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+              <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/70 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-white backdrop-blur-sm">
+                {activeBundle.size}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Bottom Summary Strip */}

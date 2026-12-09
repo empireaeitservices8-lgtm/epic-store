@@ -37,9 +37,15 @@ function onCardLeave(e: React.MouseEvent<HTMLAnchorElement>) {
 }
 
 export default function CategorySection() {
-  const { categories } = useStorefrontData();
+  const { categories, products } = useStorefrontData();
   const [visible, setVisible] = useState(false);
   const gridRef = useRef<HTMLDivElement>(null);
+
+  const countByCategory = products.reduce<Record<string, number>>((acc, p) => {
+    const key = p.category.trim().toLowerCase();
+    acc[key] = (acc[key] ?? 0) + 1;
+    return acc;
+  }, {});
 
   /* Reveal cards when they scroll into view */
   useEffect(() => {
@@ -90,60 +96,66 @@ export default function CategorySection() {
           </Link>
         </div>
 
-        {/* Compact Category Grid (2 rows on desktop, 2-col on mobile) */}
+        {/* Rounded Circular Category Grid */}
         <div
           ref={gridRef}
-          className="grid auto-rows-[160px] grid-cols-2 gap-3 sm:auto-rows-[200px] sm:gap-4 lg:auto-rows-[220px] lg:grid-cols-3 lg:gap-5"
+          className="mx-auto grid max-w-5xl grid-cols-1 gap-8 sm:grid-cols-3 sm:gap-8 lg:gap-12"
         >
-          {categories.map((c, i) => (
-            <Link
-              key={c.id}
-              href={`/shop?category=${encodeURIComponent(c.slug || c.name)}`}
-              onMouseMove={onCardMove}
-              onMouseLeave={onCardLeave}
-              style={{ transitionDelay: visible ? `${i * 70}ms` : "0ms" }}
-              className={`group relative overflow-hidden rounded-2xl bg-[#17171B] shadow-[0_10px_30px_rgba(0,0,0,0.08)] transition-[opacity,transform,box-shadow] duration-500 will-change-transform hover:shadow-[0_20px_40px_rgba(0,0,0,0.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#78D94F] ${
-                i === 0 ? "col-span-2 sm:col-span-1" : ""
-              } ${
-                visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
-              }`}
-            >
-              {/* Image */}
-              <div
-                className="absolute inset-0 bg-cover bg-center transition-transform duration-[900ms] ease-out group-hover:scale-110"
-                style={{ backgroundImage: `url("${c.image}")` }}
-              />
+          {categories.map((c, i) => {
+            const count = countByCategory[c.name.trim().toLowerCase()] ?? 0;
+            return (
+              <Link
+                key={c.id}
+                href={`/shop?category=${encodeURIComponent(c.slug || c.name)}`}
+                onMouseMove={onCardMove}
+                onMouseLeave={onCardLeave}
+                style={{ transitionDelay: visible ? `${i * 80}ms` : "0ms" }}
+                className={`group flex flex-col items-center rounded-3xl p-4 text-center no-underline transition-[opacity,transform] duration-500 will-change-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#78D94F] ${
+                  visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
+                }`}
+              >
+                {/* Circular Category Image */}
+                <div className="relative mx-auto aspect-square w-44 overflow-hidden rounded-full bg-[#17171B] shadow-[0_16px_38px_rgba(23,23,27,0.14)] ring-4 ring-white transition-all duration-500 group-hover:shadow-[0_22px_48px_rgba(23,23,27,0.22)] group-hover:ring-[#78D94F] sm:w-52 lg:w-60">
+                  <div
+                    className="absolute inset-0 bg-cover bg-center transition-transform duration-[900ms] ease-out group-hover:scale-110"
+                    style={{ backgroundImage: `url("${c.image}")` }}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10 transition-opacity duration-300 group-hover:opacity-75" />
+                  <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_var(--x,50%)_var(--y,50%),rgba(120,217,79,0.28),transparent_52%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
-              {/* Overlays */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/5 transition-colors duration-300 group-hover:from-black/95" />
-              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_var(--x,50%)_var(--y,50%),rgba(120,217,79,0.22),transparent_45%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-
-              {/* Details */}
-              <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-5">
-                <p className="mb-1 hidden text-[10px] font-medium uppercase tracking-[0.18em] text-[#78D94F] sm:block">
-                  EPIC COLLECTION
-                </p>
-
-                <h3
-                  className={`${head} m-0 text-base font-semibold text-white transition-transform duration-500 group-hover:-translate-y-0.5 sm:text-xl`}
-                >
-                  {c.name}
-                </h3>
-
-                <p className="m-0 mt-1 hidden text-xs font-normal text-white/75 sm:block">
-                  {c.description}
-                </p>
-
-                <div className="mt-2 flex items-center gap-2 text-[10px] font-medium tracking-[0.12em] text-white sm:mt-3 sm:gap-2.5 sm:text-xs">
-                  <span className="relative h-px w-5 bg-white/50 transition-all duration-500 group-hover:w-10 group-hover:bg-[#78D94F] sm:w-7" />
-                  EXPLORE
-                  <span className="grid h-6 w-6 place-items-center rounded-full bg-[#78D94F] text-xs text-[#17171B] transition duration-300 group-hover:translate-x-1.5 group-hover:bg-white sm:h-7 sm:w-7 sm:text-sm">
-                    →
+                  <span className="absolute bottom-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/20 bg-black/65 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-md">
+                    {count > 0
+                      ? `${count} ${count === 1 ? "Product" : "Products"}`
+                      : "Curated"}
                   </span>
                 </div>
-              </div>
-            </Link>
-          ))}
+
+                {/* Details */}
+                <div className="mt-5 flex max-w-[260px] flex-col items-center">
+                  <p className="m-0 text-[10px] font-bold uppercase tracking-[0.2em] text-green-700">
+                    EPIC COLLECTION
+                  </p>
+
+                  <h3
+                    className={`${head} m-0 mt-1.5 text-lg font-semibold leading-snug text-[#17171B] transition-colors duration-300 group-hover:text-green-800 sm:text-xl`}
+                  >
+                    {c.name}
+                  </h3>
+
+                  <p className="m-0 mt-1.5 line-clamp-2 text-xs leading-relaxed text-gray-500">
+                    {c.description}
+                  </p>
+
+                  <div className="mt-3.5 inline-flex items-center gap-2 rounded-full border border-[#17171B]/10 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#17171B] shadow-sm transition duration-300 group-hover:border-[#17171B] group-hover:bg-[#17171B] group-hover:text-white">
+                    EXPLORE
+                    <span className="grid h-5 w-5 place-items-center rounded-full bg-[#78D94F] text-xs text-[#17171B] transition duration-300 group-hover:translate-x-0.5">
+                      →
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>
