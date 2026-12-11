@@ -110,7 +110,9 @@ export default function CategorySection() {
                 onMouseMove={onCardMove}
                 onMouseLeave={onCardLeave}
                 style={{ transitionDelay: visible ? `${i * 80}ms` : "0ms" }}
-                    }`}
+                className={`group relative flex h-full flex-col items-center justify-between overflow-hidden rounded-[28px] border border-gray-200/80 bg-white p-6 text-center no-underline shadow-[0_8px_28px_rgba(23,23,27,0.04)] transition-[opacity,transform,box-shadow,border-color] duration-500 will-change-transform hover:border-[#78D94F]/60 hover:shadow-[0_24px_48px_-12px_rgba(23,23,27,0.14)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#78D94F] sm:p-7 ${
+                  visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
+                }`}
               >
                 {/* Subtle hover ambient glow */}
                 <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_var(--x,50%)_var(--y,50%),rgba(120,217,79,0.12),transparent_55%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
