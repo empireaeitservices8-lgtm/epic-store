@@ -27,9 +27,15 @@ const focus =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#78D94F]";
 
 export default function ExploreCollections() {
-  const { collections } = useStorefrontData();
+  const { collections, products } = useStorefrontData();
   const [visible, setVisible] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+
+  const countByCollection = products.reduce<Record<string, number>>((acc, p) => {
+    const key = p.collection.trim().toLowerCase();
+    acc[key] = (acc[key] ?? 0) + 1;
+    return acc;
+  }, {});
 
   /* Reveal on scroll */
   useEffect(() => {
@@ -86,54 +92,70 @@ export default function ExploreCollections() {
           </Link>
         </div>
 
-        {/* Modern 4-Column Collection Grid */}
+        {/* Modern 4-Column Editorial Collection Grid */}
         <div
           ref={wrapRef}
-          className="grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4"
+          className="grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4 lg:gap-6"
         >
-          {collections.map((c, i) => (
-            <Link
-              key={c.id}
-              href={`/shop?collection=${encodeURIComponent(c.name)}`}
-              aria-label={`${c.name}: ${c.description}`}
-              style={{ transitionDelay: visible ? `${i * 60}ms` : "0ms" }}
-              className={`group relative flex flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-[#17171B] shadow-[0_6px_24px_rgba(23,23,27,0.06)] no-underline transition-all duration-500 hover:-translate-y-1.5 hover:border-[#78D94F]/60 hover:shadow-[0_22px_45px_-14px_rgba(23,23,27,0.22)] sm:rounded-3xl ${focus} ${
-                visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
-              }`}
-            >
-              {/* Full-bleed Visual Frame */}
-              <div className="relative aspect-[4/4.6] w-full overflow-hidden bg-[#1D1D22]">
-                <LoadingImage
-                  src={c.image}
-                  alt={c.name}
-                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                />
+                {collections.map((c, i) => {
+                  const count = countByCollection[c.name.trim().toLowerCase()] ?? 0;
+                  return (
+                    <Link
+                      key={c.id}
+                      href={`/shop?collection=${encodeURIComponent(c.name)}`}
+                      aria-label={`${c.name}: ${c.description}`}
+                      style={{ transitionDelay: visible ? `${i * 60}ms` : "0ms" }}
+                      className={`group relative flex flex-col overflow-hidden rounded-[22px] bg-[#141418] shadow-[0_8px_28px_rgba(23,23,27,0.07)] ring-1 ring-inset ring-white/10 no-underline transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_26px_52px_-14px_rgba(23,23,27,0.28)] hover:ring-[#78D94F]/55 sm:rounded-[28px] ${focus} ${visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
+                        }`}
+                    >
+                      {/* Full-bleed Visual Frame */}
+                      <div className="relative aspect-[4/4.8] w-full overflow-hidden bg-[#1D1D22]">
+                        <LoadingImage
+                          src={c.image}
+                          alt={c.name}
+                          className="h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-110"
+                        />
 
-                {/* Cinematic Gradient Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#17171B] via-[#17171B]/35 to-black/15 transition-opacity duration-500 group-hover:via-[#17171B]/45" />
+                        {/* Deep Multi-Stop Cinematic Scrim */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0E] via-[#0B0B0E]/65 via-42% to-black/15 transition-opacity duration-500 group-hover:via-[#0B0B0E]/75" />
 
-                {/* Top Bar: Action Arrow */}
-                <div className="absolute right-3 top-3 flex items-center justify-end sm:right-4 sm:top-4">
-                  <span className="grid h-8 w-8 place-items-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-md transition-all duration-300 group-hover:rotate-45 group-hover:border-[#78D94F] group-hover:bg-[#78D94F] group-hover:text-[#17171B] sm:h-9 sm:w-9">
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                </div>
+                        {/* Top Bar: Collection Tag + Action Arrow */}
+                        <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2 sm:inset-x-4 sm:top-4">
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/50 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-white/90 backdrop-blur-md sm:px-3 sm:text-[10px]">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#78D94F]" />
+                            {c.featured
+                              ? "Featured"
+                              : count > 0
+                                ? `${count} ${count === 1 ? "Print" : "Prints"}`
+                                : `0${i + 1}`}
+                          </span>
 
-                {/* Bottom Content */}
-                <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-5">
-                  <h3
-                    className={`${head} line-clamp-2 text-sm font-semibold leading-snug text-white transition-colors duration-300 group-hover:text-[#78D94F] sm:text-lg`}
-                  >
-                    {c.name}
-                  </h3>
+                            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/20 bg-black/35 text-white backdrop-blur-md transition-all duration-300 group-hover:rotate-45 group-hover:border-[#78D94F] group-hover:bg-[#78D94F] group-hover:text-[#17171B] sm:h-9 sm:w-9">
+                              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                            </span>
+                          </div>
 
-                  <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-gray-300 sm:text-xs">
-                    {c.description}
-                  </p>
-                </div>
-              </div>
+                          {/* Bottom Content */}
+                          <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-5">
+                            <h3
+                              className={`${head} line-clamp-2 text-sm font-semibold leading-snug text-white transition-colors duration-300 group-hover:text-[#78D94F] sm:text-[17px]`}
+                            >
+                              {c.name}
+                            </h3>
+
+                            <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-gray-300/90 sm:text-xs">
+                              {c.description}
+                            </p>
+
+                            <div className="mt-3 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.15em] text-white/80 transition-colors duration-300 group-hover:text-[#78D94F]">
+                              <span className="h-px w-4 bg-white/40 transition-all duration-500 group-hover:w-8 group-hover:bg-[#78D94F]" />
+                              Explore
+                            </div>
+                          </div>
+                        </div>
             </Link>
-          ))}
+          );
+          })}
         </div>
       </div>
     </section>

@@ -96,10 +96,10 @@ export default function CategorySection() {
           </Link>
         </div>
 
-        {/* Rounded Circular Category Grid */}
+        {/* Modern Rounded Category Grid */}
         <div
           ref={gridRef}
-          className="mx-auto grid max-w-5xl grid-cols-1 gap-8 sm:grid-cols-3 sm:gap-8 lg:gap-12"
+          className="grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-6 lg:gap-7"
         >
           {categories.map((c, i) => {
             const count = countByCategory[c.name.trim().toLowerCase()] ?? 0;
@@ -110,54 +110,64 @@ export default function CategorySection() {
                 onMouseMove={onCardMove}
                 onMouseLeave={onCardLeave}
                 style={{ transitionDelay: visible ? `${i * 80}ms` : "0ms" }}
-                className={`group flex flex-col items-center rounded-3xl p-4 text-center no-underline transition-[opacity,transform] duration-500 will-change-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#78D94F] ${
-                  visible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
-                }`}
+                    }`}
               >
-                {/* Circular Category Image */}
-                <div className="relative mx-auto aspect-square w-44 overflow-hidden rounded-full bg-[#17171B] shadow-[0_16px_38px_rgba(23,23,27,0.14)] ring-4 ring-white transition-all duration-500 group-hover:shadow-[0_22px_48px_rgba(23,23,27,0.22)] group-hover:ring-[#78D94F] sm:w-52 lg:w-60">
-                  <div
-                    className="absolute inset-0 bg-cover bg-center transition-transform duration-[900ms] ease-out group-hover:scale-110"
-                    style={{ backgroundImage: `url("${c.image}")` }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10 transition-opacity duration-300 group-hover:opacity-75" />
-                  <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_var(--x,50%)_var(--y,50%),rgba(120,217,79,0.28),transparent_52%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                {/* Subtle hover ambient glow */}
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_var(--x,50%)_var(--y,50%),rgba(120,217,79,0.12),transparent_55%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
-                  <span className="absolute bottom-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/20 bg-black/65 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-md">
+                {/* Top Meta Row */}
+                <div className="relative z-10 flex w-full items-center justify-between">
+                  <span className="text-[11px] font-bold tracking-[0.2em] text-gray-300 transition-colors duration-300 group-hover:text-[#78D94F]">
+                    0{i + 1}
+                  </span>
+                  <span className="rounded-full border border-gray-200/90 bg-[#F7F8F5] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-gray-600 transition-colors duration-300 group-hover:border-[#78D94F]/40 group-hover:bg-[#78D94F]/15 group-hover:text-green-900">
                     {count > 0
-                      ? `${count} ${count === 1 ? "Product" : "Products"}`
+                      ? `${ count } ${ count === 1 ? "Item" : "Items" } `
                       : "Curated"}
                   </span>
                 </div>
 
-                {/* Details */}
-                <div className="mt-5 flex max-w-[260px] flex-col items-center">
-                  <p className="m-0 text-[10px] font-bold uppercase tracking-[0.2em] text-green-700">
-                    EPIC COLLECTION
-                  </p>
-
-                  <h3
-                    className={`${head} m-0 mt-1.5 text-lg font-semibold leading-snug text-[#17171B] transition-colors duration-300 group-hover:text-green-800 sm:text-xl`}
-                  >
-                    {c.name}
-                  </h3>
-
-                  <p className="m-0 mt-1.5 line-clamp-2 text-xs leading-relaxed text-gray-500">
-                    {c.description}
-                  </p>
-
-                  <div className="mt-3.5 inline-flex items-center gap-2 rounded-full border border-[#17171B]/10 bg-white px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#17171B] shadow-sm transition duration-300 group-hover:border-[#17171B] group-hover:bg-[#17171B] group-hover:text-white">
-                    EXPLORE
-                    <span className="grid h-5 w-5 place-items-center rounded-full bg-[#78D94F] text-xs text-[#17171B] transition duration-300 group-hover:translate-x-0.5">
-                      →
-                    </span>
+                {/* Circular Category Image with Aesthetic Halo */}
+                <div className="relative z-10 my-5 rounded-full bg-gradient-to-tr from-[#78D94F]/35 via-gray-200/70 to-transparent p-1.5 transition-all duration-500 group-hover:from-[#78D94F] group-hover:via-[#78D94F]/40 group-hover:to-transparent">
+                  <div className="relative aspect-square w-40 overflow-hidden rounded-full bg-[#17171B] shadow-[0_14px_32px_rgba(23,23,27,0.14)] ring-2 ring-white sm:w-44 lg:w-48">
+                    <div
+                      className="absolute inset-0 bg-cover bg-center transition-transform duration-[900ms] ease-out group-hover:scale-110"
+                      style={{ backgroundImage: `url("${c.image}")` }}
+                    />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent transition-opacity duration-300 group-hover:opacity-0" />
                   </div>
                 </div>
-              </Link>
-            );
+
+        {/* Details + Baseline-Aligned CTA */}
+        <div className="relative z-10 flex w-full flex-1 flex-col items-center justify-between">
+          <div className="flex flex-col items-center">
+            <span className="rounded-full bg-[#78D94F]/15 px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-green-800">
+              Epic Collection
+            </span>
+
+            <h3
+              className={`${head} m-0 mt-2.5 flex min-h-[3.25rem] items-center justify-center text-balance text-lg font-bold leading-snug text-[#17171B] transition-colors duration-300 group-hover:text-green-900 sm:text-[19px]`}
+            >
+              {c.name}
+            </h3>
+
+              <p className="m-0 mt-1.5 line-clamp-2 max-w-[260px] text-xs leading-relaxed text-gray-500">
+                {c.description}
+              </p>
+            </div>
+
+            <div className="mt-5 inline-flex w-full max-w-[190px] items-center justify-center gap-2 rounded-full border border-[#17171B]/12 bg-[#F7F8F5] px-4 py-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#17171B] transition duration-300 group-hover:border-[#17171B] group-hover:bg-[#17171B] group-hover:text-white">
+              EXPLORE
+                <span className="grid h-5 w-5 place-items-center rounded-full bg-[#78D94F] text-xs text-[#17171B] transition duration-300 group-hover:translate-x-1">
+                  →
+                </span>
+            </div>
+          </div>
+        </Link>
+        );
           })}
-        </div>
       </div>
-    </section>
+    </div>
+    </section >
   );
 }

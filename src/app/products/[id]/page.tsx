@@ -210,7 +210,6 @@ function ProductDetailsContent() {
     getDefaultCategoryBackground(product.category);
   const primaryBg = product.backgroundImage?.trim() || categoryDefaultBg;
   const secondaryBg = product.backgroundImage2?.trim() || primaryBg;
-  const tertiaryBg = product.backgroundImage3?.trim() || primaryBg;
 
   const galleryViews: Array<{
     label: string;
@@ -239,16 +238,6 @@ function ProductDetailsContent() {
           ? "grayscale contrast-[1.18] brightness-[0.62]"
           : undefined,
       angle: "left",
-    },
-    {
-      label: isDeskPad ? "Desk Right Angle" : "Right Angle",
-      isWallMockup: true,
-      backgroundUrl: tertiaryBg,
-      backgroundClassName:
-        isDeskPad && !product.backgroundImage3?.trim()
-          ? "brightness-[1.18] saturate-[0.72] contrast-[0.95]"
-          : undefined,
-      angle: "right",
     },
   ];
 
@@ -419,8 +408,8 @@ function ProductDetailsContent() {
                   </button>
                 </div>
 
-                {/* Thumbnails: Normal Image + 3 Wall Background Views */}
-                <div className="mt-2.5 grid grid-cols-4 gap-2 sm:mt-3 sm:gap-2.5">
+                {/* Thumbnails: Normal Image + 2 Wall Background Views */}
+                <div className="mt-2.5 grid grid-cols-3 gap-2 sm:mt-3 sm:gap-2.5">
                   {galleryViews.map((view, index) => {
                     const isActive = safeSlideIndex === index;
                     return (

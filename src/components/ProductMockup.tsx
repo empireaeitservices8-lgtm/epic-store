@@ -146,23 +146,38 @@ export default function ProductMockup({
 
         {/* Product Artwork Mounted on Category Background */}
         <div
-          className={`relative flex h-full w-full justify-center px-3 ${isDeskPad ? "items-end pb-5 pt-16 sm:pb-7" : "items-center pb-7 pt-5"
+          className={`relative flex h-full w-full justify-center px-3 ${isDeskPad ? "items-end pb-4 pt-16 sm:pb-6" : "items-center pb-7 pt-5"
             }`}
         >
-          <div
-            className={`relative overflow-hidden bg-white transition-transform duration-500 ease-out group-hover:scale-[1.03] ${posterScaleClass} ${angledShadowClass} ${isDeskPad
-                ? "aspect-[16/8.2] w-[76%] rounded-lg border-2 border-[#17171B]/80 ring-1 ring-white/15"
-                : isJerseyFrame
+          {isDeskPad ? (
+            <div
+              style={{ transform: "perspective(680px) rotateX(26deg)" }}
+              className={`relative aspect-[16/7.6] w-[82%] rounded-[10px] border-b-[5px] border-b-[#090A0C] bg-[#141518] p-[3px] transition-transform duration-500 ease-out group-hover:scale-[1.03] ${posterScaleClass} ${angledShadowClass} ring-1 ring-white/15`}
+            >
+              <div className="relative h-full w-full overflow-hidden rounded-[7px] border border-dashed border-white/20 bg-[#141518]">
+                <LoadingImage
+                  src={src}
+                  alt={alt}
+                  className="h-full w-full object-cover"
+                />
+                {/* Micro-weave fabric sheen & desk lighting */}
+                <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(125deg,rgba(255,255,255,0.14)_0%,transparent_44%,rgba(0,0,0,0.18)_100%)]" />
+              </div>
+            </div>
+          ) : (
+            <div
+              className={`relative overflow-hidden bg-white transition-transform duration-500 ease-out group-hover:scale-[1.03] ${posterScaleClass} ${angledShadowClass} ${isJerseyFrame
                   ? "aspect-[4/5] w-[30%] rounded-[2px] border-[3px] border-[#141416] ring-1 ring-white/25"
                   : "aspect-[4/5] w-[30%] rounded-[2px] border border-black/15 ring-1 ring-white/25"
-              }`}
-          >
-            <LoadingImage
-              src={src}
-              alt={alt}
-              className="h-full w-full object-cover"
-            />
-          </div>
+                }`}
+            >
+              <LoadingImage
+                src={src}
+                alt={alt}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          )}
         </div>
       </div>
     </div>
